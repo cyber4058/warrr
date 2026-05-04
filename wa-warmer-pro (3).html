@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WA Warmer Pro – Number Warming Dashboard</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0e0f;--bg2:#111618;--bg3:#171d1f;
+  --card:#1a2123;--card2:#1f2729;
+  --border:#2a3336;--border2:#334044;
+  --green:#25d366;--green2:#1aac52;--green3:#0d7a3a;
+  --greenDim:#25d36622;--greenGlow:#25d36611;
+  --text:#e8f0ec;--text2:#8fa898;--text3:#5a7066;
+  --amber:#f0a030;--amberDim:#f0a03022;
+  --red:#e85555;--redDim:#e8555522;
+  --blue:#4da8da;--blueDim:#4da8da22;
+  --radius:12px;--radius-sm:8px;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;font-size:14px}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+.mono{font-family:'Courier New',monospace}
+input,select,textarea{background:var(--bg2);border:1px solid var(--border);color:var(--text);border-radius:var(--radius-sm);padding:8px 12px;font-family:inherit;font-size:13px;outline:none;transition:.2s}
+input:focus,select:focus{border-color:var(--green3)}
+button{cursor:pointer;font-family:inherit;font-size:13px;font-weight:500;border:none;border-radius:var(--radius-sm);transition:.15s;padding:8px 16px}
+.btn-green{background:var(--green);color:#0a0e0f;font-weight:700}
+.btn-green:hover{background:var(--green2)}
+.btn-green:disabled{opacity:.5;cursor:not-allowed}
+.btn-ghost{background:transparent;border:1px solid var(--border2);color:var(--text2)}
+.btn-ghost:hover{border-color:var(--green);color:var(--green)}
+.btn-danger{background:var(--redDim);border:1px solid var(--red);color:var(--red)}
+.btn-danger:hover{background:var(--red);color:#fff}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:600;letter-spacing:.4px}
+.badge-green{background:var(--greenDim);color:var(--green);border:1px solid var(--green3)}
+.badge-amber{background:var(--amberDim);color:var(--amber);border:1px solid #8a5c1a}
+.badge-red{background:var(--redDim);color:var(--red);border:1px solid #8a2a2a}
+.badge-blue{background:var(--blueDim);color:var(--blue);border:1px solid #2a5a7a}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex-shrink:0}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes slideIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+.animate-pulse{animation:pulse 2s ease-in-out infinite}
+.animate-spin{animation:spin .9s linear infinite}
+.slide-in{animation:slideIn .25s ease}
+.progress-bar{height:4px;background:var(--border);border-radius:2px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--green3),var(--green));border-radius:2px;transition:width .5s ease}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+.card2{background:var(--card2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px}
+.nav-tab{padding:10px 14px;border-radius:var(--radius-sm);cursor:pointer;color:var(--text2);font-weight:500;display:flex;align-items:center;gap:7px;transition:.15s;font-size:13px;border:1px solid transparent;white-space:nowrap;user-select:none}
+.nav-tab:hover{color:var(--text);background:var(--card)}
+.nav-tab.active{background:var(--greenDim);color:var(--green);border-color:var(--green3)}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.stat-val{font-size:26px;font-weight:700;font-family:'Courier New',monospace}
+.stat-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.7px}
+.toggle{position:relative;width:40px;height:22px;cursor:pointer;flex-shrink:0;display:inline-block}
+.toggle input{opacity:0;width:0;height:0;position:absolute}
+.toggle-track{position:absolute;inset:0;background:var(--border2);border-radius:11px;transition:.2s}
+.toggle input:checked+.toggle-track{background:var(--green)}
+.toggle-thumb{position:absolute;top:3px;left:3px;width:16px;height:16px;background:#fff;border-radius:50%;transition:.2s;pointer-events:none;z-index:1}
+.toggle input:checked~.toggle-thumb{left:21px}
+.chat-bubble{padding:8px 12px;border-radius:12px;font-size:12px;line-height:1.5;max-width:75%}
+.chat-bubble.out{background:var(--green3);color:#e8f4ec;align-self:flex-end;border-bottom-right-radius:3px}
+.chat-bubble.in{background:var(--card2);color:var(--text);align-self:flex-start;border-bottom-left-radius:3px}
+.chat-time{font-size:10px;opacity:.55;margin-top:3px;text-align:right}
+.qr-block{background:var(--bg2);border:2px dashed var(--border2);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;padding:28px}
+.hidden{display:none!important}
+#modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;z-index:999;backdrop-filter:blur(5px)}
+.modal-box{background:var(--card);border:1px solid var(--border2);border-radius:18px;padding:26px;width:390px;max-width:95vw;animation:slideIn .25s ease}
+.mode-btn{flex:1;padding:10px 0;background:transparent;border:2px solid var(--border);color:var(--text2);border-radius:var(--radius-sm);font-weight:600;font-size:13px;cursor:pointer;transition:.15s}
+.mode-btn.active{border-color:var(--green);background:var(--greenDim);color:var(--green)}
+</style>
+</head>
+<body>
+
+<div id="app" style="min-height:100vh;display:flex;flex-direction:column">
+
+<!-- MODAL -->
+<div id="modal-overlay" class="hidden">
+  <div class="modal-box">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+      <div style="display:flex;align-items:center;gap:9px">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="#25d366"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.136.558 4.136 1.534 5.87L.057 23.272a.5.5 0 0 0 .619.641l5.598-1.462A11.95 11.95 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.806 9.806 0 0 1-5.014-1.378l-.36-.214-3.318.867.889-3.237-.234-.373A9.8 9.8 0 0 1 2.182 12C2.182 6.57 6.57 2.182 12 2.182S21.818 6.57 21.818 12 17.43 21.818 12 21.818z"/></svg>
+        <span style="font-weight:700;font-size:16px">Hubungkan Akun WA</span>
+      </div>
+      <button onclick="closeModal()" style="background:none;border:none;color:var(--text3);font-size:24px;cursor:pointer;line-height:1">×</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px">
+      <input id="m-name" placeholder="Nama akun (contoh: Akun Bisnis 1)" style="width:100%">
+      <input id="m-phone" placeholder="Nomor WA (contoh: +6281234567890)" style="width:100%">
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:18px">
+      <button class="mode-btn active" id="btn-mode-qr" onclick="setModalMode('qr')">📷 QR Code</button>
+      <button class="mode-btn" id="btn-mode-pair" onclick="setModalMode('pair')">🔢 Pairing Code</button>
+    </div>
+
+    <!-- QR Panel -->
+    <div id="qr-panel" class="qr-block">
+      <div id="qr-connecting" class="hidden" style="display:flex;flex-direction:column;align-items:center;gap:10px;padding:20px">
+        <div style="width:36px;height:36px;border:3px solid var(--green3);border-top-color:var(--green);border-radius:50%" class="animate-spin"></div>
+        <span style="color:var(--green);font-size:13px">Menghubungkan akun...</span>
+      </div>
+      <div id="qr-expired" class="hidden" style="flex-direction:column;align-items:center;gap:10px;padding:10px">
+        <div style="font-size:36px">⏰</div>
+        <div style="font-size:13px;color:var(--amber);font-weight:600">QR Code kadaluarsa</div>
+        <button class="btn-green" onclick="refreshQR()" style="padding:8px 20px;font-size:13px">🔄 Refresh QR</button>
+      </div>
+      <div id="qr-active">
+        <div style="background:#fff;border-radius:12px;padding:10px;display:inline-block;box-shadow:0 4px 20px rgba(0,0,0,0.5)">
+          <svg id="qr-svg" width="160" height="160" viewBox="0 0 159 159"></svg>
+        </div>
+        <span style="font-size:11px;color:var(--text3);text-align:center;line-height:1.6;margin-top:4px;display:block">
+          Buka WhatsApp di HP → Menu (3 titik) →<br>Perangkat tertaut → Tautkan perangkat → Scan QR
+        </span>
+        <span style="font-size:11px;color:var(--text2);display:flex;align-items:center;gap:6px;margin-top:2px">
+          <span id="qr-dot" style="display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);animation:blink 1.5s infinite"></span>
+          QR aktif: <b id="qr-timer" style="color:var(--green);margin-left:2px">30s</b>
+        </span>
+      </div>
+    </div>
+
+    <!-- Pair Panel -->
+    <div id="pair-panel" class="hidden" style="flex-direction:column;gap:12px">
+      <div style="background:var(--bg2);border-radius:var(--radius-sm);padding:12px 14px;font-size:12px;color:var(--text2);line-height:1.7">
+        1. Buka WhatsApp di HP kamu<br>
+        2. Setelan → Perangkat tertaut → Tautkan perangkat<br>
+        3. Pilih "Tautkan dengan nomor telepon"<br>
+        4. Masukkan kode berikut ke HP kamu:
+      </div>
+      <div id="pair-generate-btn">
+        <button class="btn-ghost" onclick="generatePairCode()" style="width:100%;padding:11px">🔑 Generate Pairing Code</button>
+      </div>
+      <div id="pair-code-box" class="hidden" style="background:var(--greenDim);border:1px solid var(--green3);border-radius:var(--radius-sm);padding:18px 20px;text-align:center">
+        <div id="pair-code-display" class="mono" style="font-size:34px;font-weight:700;color:var(--green);letter-spacing:10px;margin-bottom:8px"></div>
+        <div style="font-size:12px;color:var(--text2);display:flex;align-items:center;justify-content:center;gap:6px">
+          <span id="pair-dot" style="display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);animation:blink 1s infinite"></span>
+          Kode berlaku: <b id="pair-timer" style="color:var(--green);margin-left:2px">60s</b>
+        </div>
+      </div>
+      <div id="pair-expired-box" class="hidden" style="background:var(--redDim);border:1px solid var(--red);border-radius:var(--radius-sm);padding:14px 20px;text-align:center">
+        <div style="font-size:13px;color:var(--red);font-weight:600;margin-bottom:10px">⏰ Kode pairing kadaluarsa</div>
+        <button class="btn-green" onclick="generatePairCode()" style="padding:8px 20px;font-size:13px">🔄 Generate Ulang</button>
+      </div>
+    </div>
+
+    <button id="btn-hubungkan" class="btn-green" onclick="doConnect()" style="width:100%;padding:13px;margin-top:18px;font-size:14px">✓ Hubungkan Akun</button>
+  </div>
+</div>
+
+<!-- HEADER -->
+<div style="background:var(--bg2);border-bottom:1px solid var(--border);padding:12px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50">
+  <div style="display:flex;align-items:center;gap:10px">
+    <div style="width:36px;height:36px;border-radius:10px;background:var(--greenDim);border:1px solid var(--green3);display:flex;align-items:center;justify-content:center">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="#25d366"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.136.558 4.136 1.534 5.87L.057 23.272a.5.5 0 0 0 .619.641l5.598-1.462A11.95 11.95 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.806 9.806 0 0 1-5.014-1.378l-.36-.214-3.318.867.889-3.237-.234-.373A9.8 9.8 0 0 1 2.182 12C2.182 6.57 6.57 2.182 12 2.182S21.818 6.57 21.818 12 17.43 21.818 12 21.818z"/></svg>
+    </div>
+    <div>
+      <div style="font-weight:700;font-size:15px">WA Warmer <span style="color:var(--green)">Pro</span></div>
+      <div style="font-size:10px;color:var(--text3)">Number Warming Dashboard</div>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;gap:12px">
+    <div style="display:flex;align-items:center;gap:7px;font-size:12px;color:var(--text2)">
+      <span>Global Warming</span>
+      <label class="toggle"><input type="checkbox" id="global-toggle" checked onchange="toggleGlobal(this.checked)"><div class="toggle-track"></div><div class="toggle-thumb"></div></label>
+    </div>
+    <button class="btn-green" onclick="openModal()" style="display:flex;align-items:center;gap:6px">+ Tambah Akun</button>
+  </div>
+</div>
+
+<!-- NAV -->
+<div style="background:var(--bg2);border-bottom:1px solid var(--border);padding:0 16px;display:flex;gap:4px;overflow-x:auto" id="nav-bar">
+  <div class="nav-tab active" data-tab="dashboard" onclick="switchTab('dashboard')"><span>📊</span>Dashboard</div>
+  <div class="nav-tab" data-tab="accounts" onclick="switchTab('accounts')"><span>📱</span>Akun</div>
+  <div class="nav-tab" data-tab="warmer" onclick="switchTab('warmer')"><span>🔥</span>Warmer</div>
+  <div class="nav-tab" data-tab="status" onclick="switchTab('status')"><span>💬</span>Status</div>
+  <div class="nav-tab" data-tab="groups" onclick="switchTab('groups')"><span>👥</span>Grup</div>
+  <div class="nav-tab" data-tab="reach" onclick="switchTab('reach')"><span>📡</span>Reach</div>
+</div>
+
+<!-- CONTENT -->
+<div style="flex:1;padding:18px 20px;max-width:940px;margin:0 auto;width:100%" id="content"></div>
+
+<!-- FOOTER -->
+<div style="border-top:1px solid var(--border);padding:10px 20px;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--text3)">
+  <span>WA Warmer Pro · v2.0 Offline</span>
+  <span>Koneksi WA nyata memerlukan backend (Baileys / whatsapp-web.js)</span>
+</div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+// DATA
+// ══════════════════════════════════════════════
+const EMOJIS = ['😊','👍','🔥','💪','😄','🤝','👌','✅','🎯','💯','😎','🙌','👏','🚀','⭐','💬','📱','✨','😁','🙏','🤩','👋','🙂','💼'];
+const STATUSES = [
+  "Busy with meetings today","Available! Drop me a message 📩","Working from home today",
+  "Reply might be slow, in meetings","Happy to chat, ping me!","Focus time – back in an hour",
+  "Out for lunch, back soon 🍱","Taking a quick break ☕","On a call, will reply later",
+  "Good morning! 🌞 Ready to work","Weekend mode: semi-AFK 😄","Hustle mode activated 💪",
+  "Slow replies today, bear with me","Produktif banget hari ini! 🎯","Available for chat 😊",
+];
+const CHAT_MSGS = [
+  // Sapaan & Kabar
+  ["Halo bro, gimana kabarnya?","Alhamdulillah baik bro, kamu?"],
+  ["Hai! Lama ga ketemu nih","Iya nih, sibuk mulu. Kamu gimana?"],
+  ["Selamat pagi! Semangat hari ini","Pagi juga! Semangat 💪"],
+  ["Eh halo, masih inget aku ga?","Haha tentu dong, ada apa?"],
+  ["Assalamualaikum bro","Waalaikumsalam, ada yang bisa dibantu?"],
+  ["Met siang! Udah makan belum?","Belum nih, bentar lagi. Kamu?"],
+  ["Selamat malem! Masih on ga?","Masih nih, ada apa?"],
+  ["Hai, lagi santai ga?","Lumayan, lagi nongkrong. Ada apa?"],
+  ["Bro, apa kabar? Lama banget ga ngobrol","Baik-baik aja kok, kamu sendiri gimana?"],
+  ["Hei! Udah lama banget nih","Iya bener banget, kangen juga 😄"],
+  // Kesibukan & Waktu
+  ["Lagi sibuk ga nih?","Lumayan, ada apa?"],
+  ["Bro sempet ga ntar malem?","Bisa, ada apa emang?"],
+  ["Kapan free bro?","Besok pagi bisa, why?"],
+  ["Lo lagi di mana sekarang?","Lagi di kantor nih, kenapa?"],
+  ["Eh lo masih kerja ga sekarang?","Udah selesai kok, kenapa?"],
+  ["Sempet ketemuan ga minggu ini?","Bisa, hari Kamis gimana?"],
+  ["Bro lo lagi meeting ya?","Iya nih, bentar ya selesai dulu"],
+  ["Lagi on ga? Mau nanya sesuatu","On kok, tanya aja"],
+  ["Ntar malem rencana ngapain?","Belum ada sih, ada acara?"],
+  ["Lo weekend ini free ga?","Sabtu free, Minggu ada acara keluarga"],
+  // Konfirmasi & Info
+  ["Produknya udah sampe belum?","Udah bro, makasih ya!"],
+  ["Bro, cek WA ku ya ada info penting","Siap, langsung dicek!"],
+  ["Jadi ga acaranya?","Jadi dong, jam 7 yaa"],
+  ["Udah transfer belum?","Udah dari tadi, cek rekeningnya ya"],
+  ["File-nya udah di-send ya","Siap, udah ke-terima. Makasih!"],
+  ["Info meeting-nya udah lo share?","Udah, cek grup ya"],
+  ["Order-an gue udah diproses belum?","Udah masuk antrian, estimasi 2 hari"],
+  ["Jadi berangkat bareng ga?","Jadi dong, jemput jam 8 ya"],
+  ["Konfirmasi dulu, jadi kan?","Jadi! Fix nih"],
+  ["Paketan udah dicek kan?","Udah, semuanya lengkap. Thanks!"],
+  // Bisnis & Kerja
+  ["Gimana hasilnya?","Bagus banget, beyond ekspektasi!"],
+  ["Proyeknya udah kelar belum?","Hampir, tinggal finishing aja"],
+  ["Laporan Q3 udah siap?","Lagi dikerjain, besok pagi siap"],
+  ["Client tadi gimana responsnya?","Positif banget, kemungkinan deal!"],
+  ["Proposal-nya udah dikirim?","Udah tadi pagi, tinggal nunggu reply"],
+  ["Gimana perkembangan projectnya?","On track kok, ga ada masalah"],
+  ["Closing bulan ini berapa?","Alhamdulillah udah 15 deal nih"],
+  ["Meeting sama vendor jadi jam berapa?","Jam 2 siang di kantornya"],
+  ["Revenue bulan ini naik ga?","Naik 20% dari bulan lalu, alhamdulillah"],
+  ["Tim lo udah briefing belum?","Udah, semua siap"],
+  ["Deadline-nya kapan emangnya?","Jumat ini, masih bisa dikejar"],
+  ["Kontraknya udah di-ttd?","Belum, lagi di-review legal dulu"],
+  ["Lo butuh bantuan ga buat ini?","Boleh sih, bisa bantu bagian desain?"],
+  ["Update progress-nya dong","Udah 70%, sesuai jadwal"],
+  // Sosial & Santai
+  ["Mantap banget nih 🔥","Iya dong 😎"],
+  ["Hei, udah coba yang baru?","Belum nih, gimana caranya?"],
+  ["Thanks ya udah bantu!","Santai aja bro, sama-sama 🤝"],
+  ["Eh lo udah nonton film itu belum?","Belum, bagus ga?"],
+  ["Wah keren banget ini!","Kan 😄 makanya gue rekomendasiin"],
+  ["Gue baru nyoba tempat makan baru","Wah di mana? Enak?"],
+  ["Lo tau ga app yang ini?","Belum pernah denger, buat apa?"],
+  ["Bro gue baru beli gadget baru nih","Wah serius? Apa? Review dong!"],
+  ["Gimana liburannya kemarin?","Seru banget! Recomended deh"],
+  ["Lo denger ga kabar si anu?","Belum, emang ada apa?"],
+  ["Eh gue mau nanya pendapat lo","Boleh, soal apa?"],
+  ["Setuju ga sama pendapat gue?","Setuju sih, tapi ada tambahan dikit"],
+  ["Bro gue lagi bingung nih","Cerita dong, mungkin gue bisa bantu"],
+  ["Haha iya bener banget!","Gue juga mikir gitu dari tadi 😂"],
+  ["Lo punya rekomendasi ga?","Ada nih, gue kasih tau deh"],
+  ["Wkwk iya juga sih","Makanya gue bilang dari awal 😄"],
+  // Makanan & Lifestyle
+  ["Udah makan siang belum?","Belum nih, lo mau ngajak makan?"],
+  ["Mau pesan makanan apa?","Gue mau nasi goreng aja deh"],
+  ["Lo tau resto yang enak ga deket sini?","Ada! Coba yang di pojok sana"],
+  ["Kopi dulu ga?","Boleh, gue butuh kafein nih 😄"],
+  ["Eh nanti makan siang bareng yuk","Boleh! Jam 12 di food court ya"],
+  ["Lo suka makanan pedas ga?","Suka banget, makin pedas makin enak!"],
+  ["Bro traktir dong, gue lagi bokek","Haha oke deh, sekali ini aja ya 😂"],
+  ["Udah coba menu barunya belum?","Belum, katanya enak ya?"],
+  ["Minumnya apa?","Es teh manis aja, yang gede"],
+  // Motivasi & Support
+  ["Lo pasti bisa kok!","Makasih ya supportnya, gue jadi semangat"],
+  ["Jangan menyerah bro, dikit lagi!","Iya nih, makasih udah ingetin"],
+  ["Gimana, udah membaik?","Udah mendingan kok, makasih ya"],
+  ["Semangat! Lo bisa lewatin ini","Iya, makasih supportnya bro 🙏"],
+  ["Bangga sama lo bro!","Haha lebay deh, tapi makasih ya 😊"],
+  ["Lo udah ngelakuin yang terbaik","Mudah-mudahan ya, hasilnya gimana ntar"],
+  ["Percaya diri aja, lo kompeten!","Makasih motivasinya, butuh banget nih"],
+  ["Istirahat dulu bro, jangan forsir","Iya bener, bentar lagi selesai kok"],
+  // Tech & Digital
+  ["Lo pake aplikasi apa buat ini?","Gue biasa pake Notion, enak banget"],
+  ["Bro, link-nya bisa dishare ga?","Boleh, ntar gue kirim ya"],
+  ["Koneksi internet lo lemot ga?","Iya nih, entah kenapa dari tadi"],
+  ["Udah update ke versi terbaru?","Belum, ada bug di versi ini ya?"],
+  ["Lo bisa rekomendasiin laptop yang bagus?","Tergantung budget, mau yang berapa?"],
+  ["Eh gue mau belajar coding nih","Bagus! Mulai dari Python aja dulu"],
+  ["File-nya corrupt bro, gimana nih?","Coba recover pake software recovery dulu"],
+  ["Lo pake cloud storage apa?","Google Drive dan iCloud, tergantung device"],
+  ["Password-nya lupa nih","Coba klik forgot password, biasanya gampang"],
+  // Keluarga & Personal
+  ["Anak lo sehat?","Alhamdulillah sehat, lagi lucu-lucunya"],
+  ["Keluarga di kampung kabarnya?","Baik semua alhamdulillah, makasih nanya"],
+  ["Lo sehat bro? Keliatan capek","Emang agak kurang tidur, makasih perhatiannya"],
+  ["Gimana kondisi orang tua?","Alhamdulillah sehat, dua-duanya"],
+  ["Bro lo udah nikah belum?","Belum haha, masih proses 😄"],
+  ["Rumah barunya udah jadi?","Udah! Minggu depan pindahan nih"],
+  // Perdagangan & Jual Beli
+  ["Barangnya masih ada stok?","Masih ada, mau order berapa?"],
+  ["Harganya bisa nego ga?","Bisa diusahain, mau harga berapa?"],
+  ["Kapan barangnya bisa dikirim?","Besok bisa langsung dikirim"],
+  ["Lo jual yang ukuran M ga?","Ada! Warnanya mau yang mana?"],
+  ["Cash atau transfer?","Terserah, dua-duanya bisa"],
+  ["Ada diskon ga buat pembelian banyak?","Ada dong, beli 10+ dapet 15% off"],
+  ["Garansinya berapa lama?","1 tahun garansi resmi dari kami"],
+  ["Bisa retur kalau ga cocok?","Bisa, dalam 7 hari sejak terima barang"],
+  ["Ongkirnya berapa ke Jakarta?","Ke Jakarta gratis ongkir kalau di atas 200rb"],
+  ["Ada varian warna lain ga?","Ada 5 warna, mau gue kirimin foto?"],
+  ["Testimoninya ada ga?","Banyak! Mau gue share ke lo?"],
+  ["Proses ordernya gimana?","Transfer dulu, terus gue langsung proses"],
+  // Teman & Pertemanan
+  ["Kapan reunian nih?","Gimana kalau bulan depan? Lo bisa?"],
+  ["Kangen juga sama lo bro","Iya nih, ketemuan yuk kapan-kapan"],
+  ["Eh gue ulang tahun loh minggu depan","Wah selamat! Mau dirayain ga?"],
+  ["Nanti ikut nongkrong ga?","Ikut dong, jam berapa dan di mana?"],
+  ["Lo kenal si Z ga?","Kenal dong, temennya siapa tuh?"],
+  // Humor & Santai
+  ["Bro gue lagi ga ada kerjaan nih","Wkwk sama, padahal deadline menumpuk 😂"],
+  ["Aduh ngantuk banget nih","Minum kopi dulu bro haha"],
+  ["Duh stress banget kerja hari ini","Sabar bro, ntar kelar juga"],
+  ["Yaudah santai aja dulu","Iya bener, hidup jangan terlalu serius"],
+  ["Wkwk iya deh terserah lo aja","Nah gitu dong, percaya sama gue 😄"],
+  ["Haha lo mah gitu terus","Emang gue orangnya konsisten 😎"],
+  ["Bro gue baru kena tilang nih","Aduh sial banget, berapa?"],
+  ["Gue nyasar tadi, malu banget","Haha pakai maps kek, jaman sekarang gitu 😂"],
+  ["Bro motornya mogok nih","Duh, sekarang di mana? Gue jemput"],
+  ["Eh cuaca hari ini panas banget","Iya gila, global warming sih ini"],
+  ["Gue baru bangun tidur nih","Enak ya, gue dari tadi kerja 😂"],
+  ["Bro gue bosen banget nih","Coba main game, atau jalan-jalan?"],
+  ["Tumben banget lo on pagi-pagi","Haha iya, ga bisa tidur dari tadi"],
+  ["Lo nonton bola semalam ga?","Nonton dong! Seru banget pertandingannya"],
+];
+
+// ══════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════
+let state = {
+  tab: 'dashboard',
+  accounts: [
+    {id:1, name:'Akun Bisnis Utama', number:'+6281234567890', online:true, warming:true, warmScore:72, hue:142},
+    {id:2, name:'Akun Promo 1', number:'+6285678901234', online:true, warming:true, warmScore:45, hue:200},
+    {id:3, name:'Akun Backup', number:'+6289012345678', online:false, warming:false, warmScore:20, hue:280},
+  ],
+  todayStats: {msgs:1247, groups:18, reach:26, statusUpdates:6},
+  warmingAll: true,
+  // warmer
+  warmerRunning: false, warmerDelay: 8, warmerUseEmoji: true, warmerMsgs: [],
+  warmerTimer: null,
+  // status
+  statusRunning: false, statusInterval: 60, statusTimer: null, statusLastUpdate: null,
+  statusList: ["Busy with meetings today","Available! Drop me a message 📩","Working from home today","Reply might be slow, in meetings","Happy to chat, ping me!","Focus time – back in an hour"],
+  // groups
+  groups: [
+    {id:1, name:'WA Warming Group 1', members:3, active:true, msgs:42},
+    {id:2, name:'WA Warming Group 2', members:4, active:false, msgs:18},
+  ],
+  groupSchedule: {morning:true, afternoon:false, evening:true},
+  groupMsgPerHour: 5,
+  // reach
+  targets: [
+    {id:1, type:'group', name:'Komunitas Bisnis Online', reach:12, active:true},
+    {id:2, type:'channel', name:'Channel Promo Harian', reach:8, active:false},
+  ],
+  reachPerDay: 10, humanize: true, minDelay: 30, maxDelay: 120,
+};
+
+// modal timers
+let qrTimer=null, pairTimer=null, modalMode='qr';
+
+// ══════════════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════════════
+function rand(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function randInt(a,b){ return Math.floor(Math.random()*(b-a+1))+a; }
+function now(){ return new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}); }
+function hsl(h,s,l){ return `hsl(${h},${s}%,${l}%)`; }
+function el(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function makeToggle(checked, onchange_code){
+  return `<label class="toggle"><input type="checkbox" ${checked?'checked':''} onchange="${onchange_code}"><div class="toggle-track"></div><div class="toggle-thumb"></div></label>`;
+}
+
+// ══════════════════════════════════════════════
+// QR CODE GENERATOR
+// ══════════════════════════════════════════════
+function buildQR(){
+  const PAD=6, CELL=7, GRID=21;
+  let rects = '';
+  // white bg
+  rects += `<rect width="159" height="159" fill="#fff" rx="8"/>`;
+  // data cells
+  for(let r=0;r<GRID;r++){
+    for(let c=0;c<GRID;c++){
+      const hash = ((r*31+c)*1103515245+12345)&0x7fffffff;
+      const isCorner=(r<7&&c<7)||(r<7&&c>13)||(r>13&&c<7);
+      if(isCorner||hash%100<52){
+        rects += `<rect x="${PAD+c*CELL}" y="${PAD+r*CELL}" width="6" height="6" rx="1" fill="#000"/>`;
+      }
+    }
+  }
+  // finder patterns
+  [[PAD,PAD],[PAD,PAD+14*CELL],[PAD+14*CELL,PAD]].forEach(([x,y])=>{
+    rects += `<rect x="${x}" y="${y}" width="${7*CELL-1}" height="${7*CELL-1}" rx="2" fill="#000"/>`;
+    rects += `<rect x="${x+CELL}" y="${y+CELL}" width="${5*CELL-1}" height="${5*CELL-1}" rx="1" fill="#fff"/>`;
+    rects += `<rect x="${x+2*CELL}" y="${y+2*CELL}" width="${3*CELL-1}" height="${3*CELL-1}" rx="1" fill="#000"/>`;
+  });
+  el('qr-svg').innerHTML = rects;
+}
+
+// ══════════════════════════════════════════════
+// MODAL
+// ══════════════════════════════════════════════
+function openModal(){
+  el('modal-overlay').classList.remove('hidden');
+  el('m-name').value=''; el('m-phone').value='';
+  setModalMode('qr');
+}
+function closeModal(){
+  el('modal-overlay').classList.add('hidden');
+  clearInterval(qrTimer); clearInterval(pairTimer);
+  qrTimer=null; pairTimer=null;
+}
+el('modal-overlay').addEventListener('click', e=>{ if(e.target===el('modal-overlay')) closeModal(); });
+
+function setModalMode(m){
+  modalMode=m;
+  el('btn-mode-qr').className='mode-btn'+(m==='qr'?' active':'');
+  el('btn-mode-pair').className='mode-btn'+(m==='pair'?' active':'');
+  if(m==='qr'){
+    el('qr-panel').classList.remove('hidden');
+    el('pair-panel').classList.add('hidden');
+    el('pair-panel').style.display='none';
+    el('qr-panel').style.display='flex';
+    showQRActive();
+    startQRTimer();
+  } else {
+    el('qr-panel').classList.add('hidden');
+    el('qr-panel').style.display='none';
+    el('pair-panel').classList.remove('hidden');
+    el('pair-panel').style.display='flex';
+    el('pair-generate-btn').classList.remove('hidden');
+    el('pair-code-box').classList.add('hidden');
+    el('pair-expired-box').classList.add('hidden');
+    clearInterval(qrTimer);
+  }
+}
+
+function showQRActive(){
+  el('qr-connecting').classList.add('hidden'); el('qr-connecting').style.display='none';
+  el('qr-expired').classList.add('hidden'); el('qr-expired').style.display='none';
+  el('qr-active').classList.remove('hidden'); el('qr-active').style.display='block';
+  buildQR();
+}
+
+function startQRTimer(){
+  clearInterval(qrTimer);
+  let t=30;
+  el('qr-timer').textContent=t+'s';
+  el('qr-timer').style.color='var(--green)';
+  el('qr-dot').style.background='var(--green)';
+  qrTimer=setInterval(()=>{
+    t--;
+    if(t<=0){
+      clearInterval(qrTimer);
+      el('qr-active').style.display='none';
+      el('qr-expired').style.display='flex'; el('qr-expired').classList.remove('hidden');
+      return;
+    }
+    el('qr-timer').textContent=t+'s';
+    if(t<=10){ el('qr-timer').style.color='var(--amber)'; el('qr-dot').style.background='var(--amber)'; }
+  },1000);
+}
+
+function refreshQR(){
+  el('qr-expired').style.display='none'; el('qr-expired').classList.add('hidden');
+  showQRActive();
+  startQRTimer();
+}
+
+function generatePairCode(){
+  const phone=el('m-phone').value.trim();
+  if(!phone){ alert('Isi nomor WA dulu!'); return; }
+  clearInterval(pairTimer);
+  const code=String(Math.floor(10000000+Math.random()*90000000));
+  el('pair-code-display').textContent=code.slice(0,4)+'-'+code.slice(4);
+  el('pair-generate-btn').classList.add('hidden');
+  el('pair-expired-box').classList.add('hidden');
+  el('pair-code-box').classList.remove('hidden');
+  let t=60;
+  el('pair-timer').textContent=t+'s';
+  el('pair-timer').style.color='var(--green)';
+  el('pair-dot').style.background='var(--green)';
+  pairTimer=setInterval(()=>{
+    t--;
+    if(t<=0){
+      clearInterval(pairTimer);
+      el('pair-code-box').classList.add('hidden');
+      el('pair-expired-box').classList.remove('hidden');
+      return;
+    }
+    el('pair-timer').textContent=t+'s';
+    if(t<=15){ el('pair-timer').style.color='var(--amber)'; el('pair-dot').style.background='var(--amber)'; }
+  },1000);
+}
+
+function doConnect(){
+  const name=el('m-name').value.trim(), phone=el('m-phone').value.trim();
+  if(!name){ alert('Nama akun wajib diisi!'); return; }
+  if(!phone){ alert('Nomor WA wajib diisi!'); return; }
+  clearInterval(qrTimer); clearInterval(pairTimer);
+  // show connecting spinner
+  el('qr-active').style.display='none'; el('qr-expired').style.display='none';
+  el('qr-connecting').classList.remove('hidden'); el('qr-connecting').style.display='flex';
+  el('btn-hubungkan').disabled=true; el('btn-hubungkan').textContent='Menghubungkan...';
+  setTimeout(()=>{
+    state.accounts.push({id:Date.now(), name, number:phone, online:true, warming:true, warmScore:randInt(5,25), hue:randInt(0,360)});
+    closeModal();
+    el('btn-hubungkan').disabled=false; el('btn-hubungkan').textContent='✓ Hubungkan Akun';
+    render();
+  },2200);
+}
+
+function toggleGlobal(v){ state.warmingAll=v; }
+
+// ══════════════════════════════════════════════
+// TABS
+// ══════════════════════════════════════════════
+function switchTab(tab){
+  state.tab=tab;
+  document.querySelectorAll('.nav-tab').forEach(t=>{
+    t.classList.toggle('active', t.dataset.tab===tab);
+  });
+  render();
+}
+
+// ══════════════════════════════════════════════
+// RENDER
+// ══════════════════════════════════════════════
+function render(){
+  const c=el('content');
+  c.innerHTML='';
+  const div=document.createElement('div');
+  div.className='slide-in';
+  div.style.cssText='display:flex;flex-direction:column;gap:14px';
+  div.innerHTML = renderTab(state.tab);
+  c.appendChild(div);
+  attachEvents();
+}
+
+function renderTab(tab){
+  if(tab==='dashboard') return renderDashboard();
+  if(tab==='accounts') return renderAccounts();
+  if(tab==='warmer') return renderWarmer();
+  if(tab==='status') return renderStatus();
+  if(tab==='groups') return renderGroups();
+  if(tab==='reach') return renderReach();
+  return '';
+}
+
+// ── Dashboard ──
+function renderDashboard(){
+  const connected=state.accounts.filter(a=>a.online).length;
+  const warming=state.accounts.filter(a=>a.warming).length;
+  const avg=state.accounts.length?Math.round(state.accounts.reduce((s,a)=>s+(a.warmScore||0),0)/state.accounts.length):0;
+  const s=state.todayStats;
+  return `
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">
+    ${[
+      {label:'AKUN TERHUBUNG', val:connected, sub:`dari ${state.accounts.length} akun`, color:'var(--green)'},
+      {label:'SEDANG WARMING', val:warming, sub:'akun aktif', color:'var(--amber)'},
+      {label:'RATA-RATA WARM', val:avg+'%', sub:'keseluruhan', color:'var(--blue)'},
+      {label:'PESAN HARI INI', val:s.msgs.toLocaleString(), sub:'+18% vs kemarin', color:'var(--green)'},
+    ].map(x=>`<div class="stat-card"><div class="stat-label">${x.label}</div><div class="stat-val" style="color:${x.color}">${x.val}</div><div style="font-size:11px;color:var(--text3)">${x.sub}</div></div>`).join('')}
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+    <div class="card">
+      <div style="font-weight:600;margin-bottom:12px;font-size:13px">🔥 Status Akun</div>
+      ${state.accounts.map(a=>`
+        <div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)">
+          <span class="dot animate-pulse" style="background:${a.online?'var(--green)':'var(--text3)'};box-shadow:${a.online?'0 0 5px var(--green)':'none'}"></span>
+          <div style="flex:1"><div style="font-size:12px;font-weight:500">${esc(a.name)}</div><div class="mono" style="font-size:10px;color:var(--text3)">${esc(a.number)}</div></div>
+          <div style="width:85px"><div class="progress-bar"><div class="progress-fill" style="width:${a.warmScore}%"></div></div><div style="font-size:10px;color:var(--text3);margin-top:2px">${a.warmScore}% warm</div></div>
+          <span class="badge badge-${a.online?(a.warming?'green':'amber'):'red'}">${a.online?(a.warming?'Warming':'Idle'):'Offline'}</span>
+        </div>`).join('')}
+    </div>
+    <div class="card">
+      <div style="font-weight:600;margin-bottom:12px;font-size:13px">📈 Aktivitas Hari Ini</div>
+      ${[
+        {icon:'💬',label:'Pesan P2P terkirim',val:s.msgs.toLocaleString()},
+        {icon:'👥',label:'Chat grup aktif',val:s.groups},
+        {icon:'📡',label:'Reach channel',val:s.reach},
+        {icon:'🔄',label:'Status diperbarui',val:s.statusUpdates+'x'},
+        {icon:'⏱',label:'Uptime warmer',val:'99.2%'},
+        {icon:'🛡',label:'Risiko banned',val:'Rendah ✓'},
+      ].map(r=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border)"><span style="font-size:12px;color:var(--text2)">${r.icon} ${r.label}</span><span class="mono" style="font-size:12px;font-weight:700;color:var(--green)">${r.val}</span></div>`).join('')}
+    </div>
+  </div>
+  <div class="card" style="background:linear-gradient(135deg,#0d2a1a,#0a1f2e);border:1px solid var(--green3)">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><span style="font-size:18px">💡</span><span style="font-weight:700;color:var(--green);font-size:14px">Tips Anti-Banned</span></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">
+      ${['Jangan kirim link di 3 hari pertama','Mulai dengan chat ringan & personal','Aktifkan status WA secara berkala','Bergabung di grup aktif & reply natural','Hindari pesan identik ke banyak orang','Biarkan warmup berjalan 7–14 hari penuh','Gunakan foto profil & bio yang meyakinkan','Balas pesan masuk meski singkat'].map(t=>`<div style="display:flex;gap:7px;font-size:12px;color:var(--text2)"><span style="color:var(--green);flex-shrink:0">✓</span>${t}</div>`).join('')}
+    </div>
+  </div>`;
+}
+
+// ── Accounts ──
+function renderAccounts(){
+  const connected=state.accounts.filter(a=>a.online).length;
+  const warming=state.accounts.filter(a=>a.warming).length;
+  return `
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+    <div><div style="font-size:15px;font-weight:600">${state.accounts.length} Akun Terdaftar</div><div style="font-size:12px;color:var(--text3);margin-top:2px">${connected} terhubung · ${warming} sedang warming</div></div>
+    <button class="btn-green" onclick="openModal()">+ Tambah Akun</button>
+  </div>
+  ${state.accounts.length===0?`<div style="text-align:center;padding:70px 20px;color:var(--text3)"><div style="font-size:44px;margin-bottom:14px">📱</div><div style="font-size:14px;margin-bottom:8px">Belum ada akun terdaftar</div><div style="font-size:12px">Klik "Tambah Akun" untuk menghubungkan WhatsApp</div></div>`
+  :state.accounts.map((a,i)=>{
+    const initials=a.name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+    return `<div class="card" style="display:flex;align-items:center;gap:14px">
+      <div style="width:46px;height:46px;border-radius:50%;background:${hsl(a.hue,35,20)};border:2px solid ${hsl(a.hue,45,38)};display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:${hsl(a.hue,65,72)};flex-shrink:0">${initials}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-weight:600;font-size:14px;margin-bottom:2px">${esc(a.name)}</div>
+        <div class="mono" style="font-size:11px;color:var(--text3)">${esc(a.number)}</div>
+        <div style="margin-top:7px;display:flex;align-items:center;gap:10px">
+          <span class="dot" style="background:${a.online?'var(--green)':'var(--text3)'};box-shadow:${a.online?'0 0 6px var(--green)':'none'}"></span>
+          <span style="font-size:11px;color:${a.online?'var(--green)':'var(--text3)'}">${a.online?'Terhubung':'Offline'}</span>
+          <div style="flex:1;max-width:90px"><div class="progress-bar"><div class="progress-fill" style="width:${a.warmScore}%"></div></div><div style="font-size:10px;color:var(--text3);margin-top:2px">${a.warmScore}% warm</div></div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:10px">
+        <div style="display:flex;align-items:center;gap:6px"><span style="font-size:11px;color:var(--text3)">Warming</span>${makeToggle(a.warming,`toggleAccWarm(${a.id},this.checked)`)}</div>
+        <button class="btn-danger" style="font-size:11px;padding:4px 10px" onclick="removeAcc(${a.id})">Hapus</button>
+      </div>
+    </div>`;
+  }).join('')}`;
+}
+
+// ── Warmer ──
+function renderWarmer(){
+  const online=state.accounts.filter(a=>a.online).length;
+  return `
+  <div><div style="font-weight:700;font-size:15px;margin-bottom:4px">🔥 Chat Warmer</div>
+  <div style="font-size:12px;color:var(--text3)">Simulasi percakapan otomatis antar akun untuk meningkatkan kepercayaan WhatsApp</div></div>
+  <div style="background:var(--amberDim);border:1px solid #6a4a10;border-radius:var(--radius-sm);padding:9px 13px;font-size:12px;color:var(--amber)">
+    ⚠️ Pastikan minimal 2 akun terhubung sebelum memulai. Template tersedia: <b style="color:var(--amber)">${CHAT_MSGS.length} percakapan</b>
+  </div>
+  <div class="card">
+    <div class="card2" style="display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap;margin-bottom:12px">
+      <div style="flex:1;min-width:160px">
+        <div style="font-size:11px;color:var(--text3);margin-bottom:5px">DELAY ANTAR PESAN</div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <input type="range" min="3" max="60" value="${state.warmerDelay}" id="warmer-delay" oninput="state.warmerDelay=+this.value;el('warmer-delay-val').textContent=this.value+'s ± 2.5s'" style="flex:1;accent-color:var(--green)">
+          <span class="mono" id="warmer-delay-val" style="font-size:13px;color:var(--green);min-width:65px">${state.warmerDelay}s ± 2.5s</span>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span style="font-size:12px;color:var(--text2)">Emoji acak</span>
+        ${makeToggle(state.warmerUseEmoji,'state.warmerUseEmoji=this.checked')}
+      </div>
+      <button id="warmer-btn" class="${state.warmerRunning?'btn-danger':'btn-green'}" onclick="toggleWarmer()">
+        ${state.warmerRunning?'⏹ Stop Warmer':'▶ Mulai Warmer'}
+      </button>
+    </div>
+    <div id="warmer-chat" style="height:320px;overflow-y:auto;background:var(--bg2);border-radius:var(--radius);padding:14px;display:flex;flex-direction:column;gap:10px;border:1px solid var(--border)">
+      ${state.warmerMsgs.length===0?`<div style="text-align:center;color:var(--text3);margin-top:100px;font-size:13px">Tekan "Mulai Warmer" untuk memulai simulasi<br>percakapan natural antar akun WA kamu<br><br><span style="font-size:11px">📚 ${CHAT_MSGS.length} template percakapan tersedia</span></div>`
+      :state.warmerMsgs.map(m=>`
+        <div style="display:flex;flex-direction:column;align-self:${m.out?'flex-end':'flex-start'}">
+          <div style="font-size:10px;color:var(--text3);margin-bottom:3px;text-align:${m.out?'right':'left'}">${esc(m.from)} → ${esc(m.to)}</div>
+          <div class="chat-bubble ${m.out?'out':'in'}">${esc(m.text)}<div class="chat-time">${m.time}${m.out?' ✓✓':''}</div></div>
+        </div>`).join('')}
+      ${state.warmerRunning?`<div style="align-self:flex-start"><div style="background:var(--card2);border-radius:12px 12px 12px 3px;padding:9px 14px;display:inline-flex;gap:5px;align-items:center">${[0,300,600].map(d=>`<div style="width:5px;height:5px;border-radius:50%;background:var(--text3);animation:pulse 1.2s ${d}ms ease-in-out infinite"></div>`).join('')}</div></div>`:''}
+    </div>
+    <div style="font-size:11px;color:var(--text3);display:flex;gap:16px;margin-top:8px">
+      <span>💬 ${state.warmerMsgs.length} pesan</span>
+      <span>🔗 ${online} akun aktif</span>
+      <span>📚 ${CHAT_MSGS.length} template</span>
+      ${state.warmerRunning?'<span style="color:var(--green)">⚡ Berjalan...</span>':''}
+    </div>
+  </div>`;
+}
+
+// ── Status ──
+function renderStatus(){
+  return `
+  <div><div style="font-weight:700;font-size:15px;margin-bottom:4px">💬 Random Status</div>
+  <div style="font-size:12px;color:var(--text3)">Atur rotasi status WA secara otomatis agar akun terlihat aktif dan manusiawi</div></div>
+  <div class="card">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
+      ${state.statusList.map((s,i)=>`
+        <div class="card2" style="display:flex;align-items:center;gap:8px;justify-content:space-between">
+          <span style="font-size:12px;color:var(--text2);flex:1">"${esc(s)}"</span>
+          <button onclick="removeStatus(${i})" style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:18px;padding:0;line-height:1">×</button>
+        </div>`).join('')}
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:12px">
+      <input id="status-custom" placeholder="Tambah status custom..." style="flex:1" onkeydown="if(event.key==='Enter')addStatus()">
+      <button class="btn-ghost" onclick="addStatus()">+ Tambah</button>
+    </div>
+    <div class="card2" style="display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap">
+      <div style="flex:1;min-width:140px">
+        <div style="font-size:11px;color:var(--text3);margin-bottom:5px">INTERVAL ROTASI</div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <input type="range" min="15" max="480" step="15" value="${state.statusInterval}" oninput="state.statusInterval=+this.value;el('status-interval-val').textContent=this.value>=60?this.value/60+' jam':this.value+' mnt'" style="flex:1;accent-color:var(--green)">
+          <span class="mono" id="status-interval-val" style="font-size:12px;color:var(--green);min-width:55px">${state.statusInterval>=60?state.statusInterval/60+' jam':state.statusInterval+' mnt'}</span>
+        </div>
+      </div>
+      <button class="btn-ghost" onclick="doStatusRandom()">🎲 Random Sekali</button>
+      <button id="status-auto-btn" class="${state.statusRunning?'btn-danger':'btn-green'}" onclick="toggleStatusAuto()">
+        ${state.statusRunning?'⏹ Stop Auto':'🔄 Auto Rotate'}
+      </button>
+    </div>
+    ${state.statusLastUpdate?`<div style="background:var(--greenDim);border:1px solid var(--green3);border-radius:var(--radius-sm);padding:9px 13px;font-size:12px;color:var(--green);margin-top:10px">✅ ${esc(state.statusLastUpdate)}</div>`:''}
+  </div>`;
+}
+
+// ── Groups ──
+function renderGroups(){
+  return `
+  <div><div style="font-weight:700;font-size:15px;margin-bottom:4px">👥 Chat via Grup</div>
+  <div style="font-size:12px;color:var(--text3)">Kirim pesan secara berkala di grup WA yang sudah terdaftar</div></div>
+  <div class="card">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-bottom:10px">
+      ${state.groups.map(g=>`
+        <div class="card2">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+            <div style="font-weight:600;font-size:13px">${esc(g.name)}</div>
+            ${makeToggle(g.active,`toggleGroup(${g.id},this.checked)`)}
+          </div>
+          <div style="display:flex;gap:10px;font-size:11px;color:var(--text3);align-items:center">
+            <span>👥 ${g.members} anggota</span><span>💬 ${g.msgs} pesan</span>
+            <span class="badge badge-${g.active?'green':'amber'}">${g.active?'Aktif':'Nonaktif'}</span>
+          </div>
+        </div>`).join('')}
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:12px">
+      <input id="new-group" placeholder="Nama grup (harus sudah ada di WA)..." style="flex:1" onkeydown="if(event.key==='Enter')addGroup()">
+      <button class="btn-green" onclick="addGroup()">+ Tambah</button>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;gap:14px">
+      <div style="font-weight:600;font-size:13px">⚙️ Pengaturan Chat Grup</div>
+      <div>
+        <div style="font-size:11px;color:var(--text3);margin-bottom:8px">JADWAL AKTIF</div>
+        <div style="display:flex;gap:16px;flex-wrap:wrap">
+          ${[['morning','🌅 Pagi (7–12)'],['afternoon','☀️ Siang (12–17)'],['evening','🌙 Malam (17–22)']].map(([k,label])=>`
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px">
+              <input type="checkbox" ${state.groupSchedule[k]?'checked':''} onchange="state.groupSchedule['${k}']=this.checked" style="accent-color:var(--green);width:14px;height:14px">
+              <span style="color:var(--text2)">${label}</span>
+            </label>`).join('')}
+        </div>
+      </div>
+      <div>
+        <div style="font-size:11px;color:var(--text3);margin-bottom:5px">PESAN PER JAM PER GRUP</div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <input type="range" min="1" max="20" value="${state.groupMsgPerHour}" oninput="state.groupMsgPerHour=+this.value;el('gph-val').textContent=this.value+'x'" style="flex:1;accent-color:var(--green)">
+          <span class="mono" id="gph-val" style="font-size:14px;color:var(--green);min-width:35px">${state.groupMsgPerHour}x</span>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ── Reach ──
+function renderReach(){
+  return `
+  <div><div style="font-weight:700;font-size:15px;margin-bottom:4px">📡 Reach Grup / Saluran</div>
+  <div style="font-size:12px;color:var(--text3)">Atur target grup & saluran yang ingin di-reach beserta jadwal dan frekuensinya</div></div>
+  <div class="card">
+    ${state.targets.map(t=>`
+      <div class="card2" style="display:flex;align-items:center;gap:12px;margin-bottom:8px">
+        <span style="font-size:22px;flex-shrink:0">${t.type==='group'?'👥':'📢'}</span>
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:600;font-size:13px">${esc(t.name)}</div>
+          <div style="font-size:11px;color:var(--text3);margin-top:3px;display:flex;gap:8px;align-items:center">
+            <span class="badge badge-${t.type==='group'?'blue':'amber'}">${t.type==='group'?'Grup':'Saluran'}</span>
+            <span>Reach: <b style="color:var(--green)">${t.reach}/hari</b></span>
+          </div>
+        </div>
+        ${makeToggle(t.active,`toggleTarget(${t.id},this.checked)`)}
+        <button onclick="removeTarget(${t.id})" style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:20px;padding:0;line-height:1">×</button>
+      </div>`).join('')}
+    <div style="display:flex;gap:8px;margin-bottom:12px">
+      <select id="new-target-type" style="width:120px"><option value="group">👥 Grup</option><option value="channel">📢 Saluran</option></select>
+      <input id="new-target" placeholder="Nama grup atau saluran..." style="flex:1" onkeydown="if(event.key==='Enter')addTarget()">
+      <button class="btn-green" onclick="addTarget()">+ Tambah</button>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;gap:14px">
+      <div style="font-weight:600;font-size:13px">⚙️ Pengaturan Reach</div>
+      <div>
+        <div style="font-size:11px;color:var(--text3);margin-bottom:5px">TOTAL REACH PER HARI</div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <input type="range" min="1" max="50" value="${state.reachPerDay}" oninput="state.reachPerDay=+this.value;el('rpd-val').textContent=this.value+'x'" style="flex:1;accent-color:var(--green)">
+          <span class="mono" id="rpd-val" style="font-size:14px;color:var(--green);min-width:40px">${state.reachPerDay}x</span>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div>
+          <div style="font-size:11px;color:var(--text3);margin-bottom:5px">MIN DELAY (detik)</div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <input type="range" min="5" max="120" value="${state.minDelay}" oninput="state.minDelay=+this.value;el('mind-val').textContent=this.value+'s'" style="flex:1;accent-color:var(--green)">
+            <span class="mono" id="mind-val" style="font-size:12px;color:var(--green);min-width:35px">${state.minDelay}s</span>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:11px;color:var(--text3);margin-bottom:5px">MAX DELAY (detik)</div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <input type="range" min="30" max="600" value="${state.maxDelay}" oninput="state.maxDelay=+this.value;el('maxd-val').textContent=this.value+'s'" style="flex:1;accent-color:var(--green)">
+            <span class="mono" id="maxd-val" style="font-size:12px;color:var(--green);min-width:35px">${state.maxDelay}s</span>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div><div style="font-size:13px;font-weight:500">Mode Humanize</div><div style="font-size:11px;color:var(--text3)">Delay acak + variasi teks agar terlihat natural</div></div>
+        ${makeToggle(state.humanize,'state.humanize=this.checked')}
+      </div>
+    </div>
+  </div>`;
+}
+
+// ══════════════════════════════════════════════
+// EVENT HANDLERS
+// ══════════════════════════════════════════════
+function attachEvents(){ /* events via inline onclick */ }
+
+function removeAcc(id){ state.accounts=state.accounts.filter(a=>a.id!==id); render(); }
+function toggleAccWarm(id,v){ state.accounts=state.accounts.map(a=>a.id===id?{...a,warming:v}:a); }
+function addStatus(){
+  const v=el('status-custom').value.trim();
+  if(v){ state.statusList.push(v); render(); }
+}
+function removeStatus(i){ state.statusList.splice(i,1); render(); }
+function addGroup(){
+  const v=el('new-group').value.trim();
+  if(v){ state.groups.push({id:Date.now(),name:v,members:2,active:false,msgs:0}); render(); }
+}
+function toggleGroup(id,v){ state.groups=state.groups.map(g=>g.id===id?{...g,active:v}:g); }
+function addTarget(){
+  const name=el('new-target').value.trim(), type=el('new-target-type').value;
+  if(name){ state.targets.push({id:Date.now(),type,name,reach:0,active:true}); render(); }
+}
+function removeTarget(id){ state.targets=state.targets.filter(t=>t.id!==id); render(); }
+function toggleTarget(id,v){ state.targets=state.targets.map(t=>t.id===id?{...t,active:v}:t); }
+
+// ── Warmer ──
+function toggleWarmer(){
+  if(state.warmerRunning){ stopWarmer(); } else { startWarmer(); }
+}
+function startWarmer(){
+  const online=state.accounts.filter(a=>a.online);
+  if(online.length<2){ alert('Minimal 2 akun terhubung untuk memulai warmer!'); return; }
+  state.warmerRunning=true;
+  render();
+  tickWarmer();
+}
+function stopWarmer(){
+  state.warmerRunning=false;
+  clearTimeout(state.warmerTimer);
+  render();
+}
+function tickWarmer(){
+  if(!state.warmerRunning) return;
+  const online=state.accounts.filter(a=>a.online);
+  if(online.length<2){ stopWarmer(); return; }
+  const pair=rand(CHAT_MSGS);
+  const isOut=Math.random()>.5;
+  let txt=pair[isOut?0:1];
+  if(state.warmerUseEmoji&&Math.random()>.55) txt+=' '+rand(EMOJIS);
+  const from=rand(online);
+  const toList=online.filter(a=>a.id!==from.id);
+  const to=rand(toList)||online[0];
+  const msg={id:Date.now()+Math.random(), text:txt, out:isOut, time:now(), from:from.name, to:to.name};
+  state.warmerMsgs=[...state.warmerMsgs.slice(-59), msg];
+  // update chat without full re-render
+  const chat=el('warmer-chat');
+  if(chat){
+    const div=document.createElement('div');
+    div.style.cssText=`display:flex;flex-direction:column;align-self:${isOut?'flex-end':'flex-start'}`;
+    div.className='slide-in';
+    div.innerHTML=`<div style="font-size:10px;color:var(--text3);margin-bottom:3px;text-align:${isOut?'right':'left'}">${esc(from.name)} → ${esc(to.name)}</div><div class="chat-bubble ${isOut?'out':'in'}">${esc(txt)}<div class="chat-time">${now()}${isOut?' ✓✓':''}</div></div>`;
+    // remove empty placeholder if present
+    const placeholder=chat.querySelector('[data-placeholder]');
+    if(placeholder) placeholder.remove();
+    chat.appendChild(div);
+    // keep last 60
+    while(chat.children.length>62) chat.removeChild(chat.firstChild);
+    chat.scrollTop=chat.scrollHeight;
+  }
+  const jitter=(Math.random()*5000)-2500;
+  state.warmerTimer=setTimeout(tickWarmer, state.warmerDelay*1000+jitter);
+}
+
+// ── Status ──
+function doStatusRandom(){
+  const online=state.accounts.filter(a=>a.online);
+  if(!online.length){ alert('Tidak ada akun aktif!'); return; }
+  const acc=rand(online), st=rand(state.statusList);
+  state.statusLastUpdate=`${acc.name} → "${st}" pukul ${now()}`;
+  render();
+}
+function toggleStatusAuto(){
+  if(state.statusRunning){
+    state.statusRunning=false;
+    clearTimeout(state.statusTimer);
+    render();
+  } else {
+    state.statusRunning=true;
+    render();
+    tickStatus();
+  }
+}
+function tickStatus(){
+  if(!state.statusRunning) return;
+  doStatusRandom();
+  state.statusTimer=setTimeout(tickStatus, state.statusInterval*60*1000);
+}
+
+// ══════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════
+render();
+</script>
+</body>
+</html>
