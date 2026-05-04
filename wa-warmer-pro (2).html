@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WA Warmer Pro – Number Warming Dashboard</title>
+<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0e0f;
+  --bg2:#111618;
+  --bg3:#171d1f;
+  --card:#1a2123;
+  --card2:#1f2729;
+  --border:#2a3336;
+  --border2:#334044;
+  --green:#25d366;
+  --green2:#1aac52;
+  --green3:#0d7a3a;
+  --greenDim:#25d36622;
+  --greenGlow:#25d36611;
+  --text:#e8f0ec;
+  --text2:#8fa898;
+  --text3:#5a7066;
+  --amber:#f0a030;
+  --amberDim:#f0a03022;
+  --red:#e85555;
+  --redDim:#e8555522;
+  --blue:#4da8da;
+  --blueDim:#4da8da22;
+  --radius:12px;
+  --radius-sm:8px;
+}
+html,body{height:100%;background:var(--bg)}
+body{color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px}
+.mono{font-family:'Space Mono',monospace}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+input,select,textarea{
+  background:var(--bg2);border:1px solid var(--border);
+  color:var(--text);border-radius:var(--radius-sm);
+  padding:8px 12px;font-family:'DM Sans',sans-serif;
+  font-size:13px;outline:none;transition:.2s;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--green3)}
+button{
+  cursor:pointer;font-family:'DM Sans',sans-serif;
+  font-size:13px;font-weight:500;border:none;
+  border-radius:var(--radius-sm);transition:.15s;padding:8px 16px;
+}
+.btn-green{background:var(--green);color:#0a0e0f;font-weight:600}
+.btn-green:hover{background:var(--green2)}
+.btn-green:disabled{opacity:.5;cursor:not-allowed}
+.btn-ghost{background:transparent;border:1px solid var(--border2);color:var(--text2)}
+.btn-ghost:hover{border-color:var(--green);color:var(--green)}
+.btn-danger{background:var(--redDim);border:1px solid var(--red);color:var(--red)}
+.btn-danger:hover{background:var(--red);color:#fff}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:600;letter-spacing:.4px}
+.badge-green{background:var(--greenDim);color:var(--green);border:1px solid var(--green3)}
+.badge-amber{background:var(--amberDim);color:var(--amber);border:1px solid #8a5c1a}
+.badge-red{background:var(--redDim);color:var(--red);border:1px solid #8a2a2a}
+.badge-blue{background:var(--blueDim);color:var(--blue);border:1px solid #2a5a7a}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex-shrink:0}
+.dot-green{background:var(--green);box-shadow:0 0 6px var(--green)}
+.dot-amber{background:var(--amber)}
+.dot-gray{background:var(--text3)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes slideIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+.animate-pulse{animation:pulse 2s ease-in-out infinite}
+.animate-spin{animation:spin .9s linear infinite}
+.slide-in{animation:slideIn .25s ease}
+.toggle{position:relative;width:40px;height:22px;cursor:pointer;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0;position:absolute}
+.toggle-track{position:absolute;inset:0;background:var(--border2);border-radius:11px;transition:.2s}
+.toggle input:checked+.toggle-track{background:var(--green)}
+.toggle-thumb{position:absolute;top:3px;left:3px;width:16px;height:16px;background:#fff;border-radius:50%;transition:.2s;pointer-events:none;z-index:1}
+.toggle input:checked~.toggle-thumb{left:21px}
+.progress-bar{height:4px;background:var(--border);border-radius:2px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--green3),var(--green));border-radius:2px;transition:width .5s ease}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+.card2{background:var(--card2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px}
+.qr-block{
+  background:var(--bg2);border:2px dashed var(--border2);
+  border-radius:var(--radius);display:flex;align-items:center;
+  justify-content:center;flex-direction:column;gap:10px;padding:28px;
+}
+.chat-bubble{padding:8px 12px;border-radius:12px;font-size:12px;line-height:1.5;max-width:75%}
+.chat-bubble.out{background:var(--green3);color:#e8f4ec;align-self:flex-end;border-bottom-right-radius:3px}
+.chat-bubble.in{background:var(--card2);color:var(--text);align-self:flex-start;border-bottom-left-radius:3px}
+.chat-time{font-size:10px;opacity:.55;margin-top:3px;text-align:right}
+.nav-tab{
+  padding:10px 14px;border-radius:var(--radius-sm);cursor:pointer;
+  color:var(--text2);font-weight:500;display:flex;align-items:center;
+  gap:7px;transition:.15s;font-size:13px;border:1px solid transparent;
+  white-space:nowrap;user-select:none;
+}
+.nav-tab:hover{color:var(--text);background:var(--card)}
+.nav-tab.active{background:var(--greenDim);color:var(--green);border-color:var(--green3)}
+.stat-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius);padding:14px 16px;
+  display:flex;flex-direction:column;gap:4px;
+}
+.stat-val{font-size:26px;font-weight:700;font-family:'Space Mono',monospace}
+.stat-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.7px}
+.divider{border:none;border-top:1px solid var(--border);margin:10px 0}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect, useRef, useCallback } = React;
+
+/* ─── Data ────────────────────────────────────────────── */
+const EMOJIS = ['😊','👍','🔥','💪','😄','🤝','👌','✅','🎯','💯','😎','🙌','👏','🚀','⭐','💬','📱','✨','😁','🙏','🤩','👋','🫡','🙂','💼'];
+const STATUSES = [
+  "Busy with meetings today",
+  "Available! Drop me a message 📩",
+  "Working from home today",
+  "Reply might be slow, in meetings",
+  "Happy to chat, ping me!",
+  "Focus time – back in an hour",
+  "Out for lunch, back soon 🍱",
+  "Taking a quick break ☕",
+  "On a call, will reply later",
+  "Good morning! 🌞 Ready to work",
+  "Weekend mode: semi-AFK 😄",
+  "Hustle mode activated 💪",
+  "Slow replies today, bear with me",
+  "Produktif banget hari ini! 🎯",
+  "Available for chat 😊",
+];
+const CHAT_MSGS = [
+  // Sapaan & Kabar
+  ["Halo bro, gimana kabarnya?", "Alhamdulillah baik bro, kamu?"],
+  ["Hai! Lama ga ketemu nih", "Iya nih, sibuk mulu. Kamu gimana?"],
+  ["Selamat pagi! Semangat hari ini", "Pagi juga! Semangat 💪"],
+  ["Eh halo, masih inget aku ga?", "Haha tentu dong, ada apa?"],
+  ["Assalamualaikum bro", "Waalaikumsalam, ada yang bisa dibantu?"],
+  ["Met siang! Udah makan belum?", "Belum nih, bentar lagi. Kamu?"],
+  ["Selamat malem! Masih on ga?", "Masih nih, ada apa?"],
+  ["Hai, lagi santai ga?", "Lumayan, lagi nongkrong. Ada apa?"],
+  ["Bro, apa kabar? Lama banget ga ngobrol", "Baik-baik aja kok, kamu sendiri gimana?"],
+  ["Hei! Udah lama banget nih", "Iya bener banget, kangen juga 😄"],
+
+  // Kesibukan & Waktu
+  ["Lagi sibuk ga nih?", "Lumayan, ada apa?"],
+  ["Bro sempet ga ntar malem?", "Bisa, ada apa emang?"],
+  ["Kapan free bro?", "Besok pagi bisa, why?"],
+  ["Lo lagi di mana sekarang?", "Lagi di kantor nih, kenapa?"],
+  ["Eh lo masih kerja ga sekarang?", "Udah selesai kok, kenapa?"],
+  ["Sempet ketemuan ga minggu ini?", "Bisa, hari Kamis gimana?"],
+  ["Bro lo lagi meeting ya?", "Iya nih, bentar ya selesai dulu"],
+  ["Lagi on ga? Mau nanya sesuatu", "On kok, tanya aja"],
+  ["Ntar malem rencana ngapain?", "Belum ada sih, ada acara?"],
+  ["Lo weekend ini free ga?", "Sabtu free, Minggu ada acara keluarga"],
+
+  // Konfirmasi & Info
+  ["Produknya udah sampe belum?", "Udah bro, makasih ya!"],
+  ["Bro, cek WA ku ya ada info penting", "Siap, langsung dicek!"],
+  ["Jadi ga acaranya?", "Jadi dong, jam 7 yaa"],
+  ["Udah transfer belum?", "Udah dari tadi, cek rekeningnya ya"],
+  ["File-nya udah di-send ya", "Siap, udah ke-terima. Makasih!"],
+  ["Info meeting-nya udah lo share?", "Udah, cek grup ya"],
+  ["Order-an gue udah diproses belum?", "Udah masuk antrian, estimasi 2 hari"],
+  ["Jadi berangkat bareng ga?", "Jadi dong, jemput jam 8 ya"],
+  ["Konfirmasi dulu, jadi kan?", "Jadi! Fix nih"],
+  ["Paketan udah dicek kan?", "Udah, semuanya lengkap. Thanks!"],
+
+  // Bisnis & Kerja
+  ["Gimana hasilnya?", "Bagus banget, beyond ekspektasi!"],
+  ["Proyeknya udah kelar belum?", "Hampir, tinggal finishing aja"],
+  ["Laporan Q3 udah siap?", "Lagi dikerjain, besok pagi siap"],
+  ["Client tadi gimana responsnya?", "Positif banget, kemungkinan deal!"],
+  ["Proposal-nya udah dikirim?", "Udah tadi pagi, tinggal nunggu reply"],
+  ["Gimana perkembangan projectnya?", "On track kok, ga ada masalah"],
+  ["Closing bulan ini berapa?", "Alhamdulillah udah 15 deal nih"],
+  ["Meeting sama vendor jadi jam berapa?", "Jam 2 siang di kantornya"],
+  ["Revenue bulan ini naik ga?", "Naik 20% dari bulan lalu, alhamdulillah"],
+  ["Tim lo udah briefing belum?", "Udah, semua siap"],
+  ["Deadline-nya kapan emangnya?", "Jumat ini, masih bisa dikejar"],
+  ["Kontraknya udah di-ttd?", "Belum, lagi di-review legal dulu"],
+  ["Lo butuh bantuan ga buat ini?", "Boleh sih, bisa bantu bagian desain?"],
+  ["Update progress-nya dong", "Udah 70%, sesuai jadwal"],
+
+  // Sosial & Obrolan Santai
+  ["Mantap banget nih 🔥", "Iya dong 😎"],
+  ["Hei, udah coba yang baru?", "Belum nih, gimana caranya?"],
+  ["Thanks ya udah bantu!", "Santai aja bro, sama-sama 🤝"],
+  ["Eh lo udah nonton film itu belum?", "Belum, bagus ga?"],
+  ["Wah keren banget ini!", "Kan 😄 makanya gue rekomendasiin"],
+  ["Gue baru nyoba tempat makan baru", "Wah di mana? Enak?"],
+  ["Lo tau ga app yang ini?", "Belum pernah denger, buat apa?"],
+  ["Bro gue baru beli gadget baru nih", "Wah serius? Apa? Review dong!"],
+  ["Gimana liburannya kemarin?", "Seru banget! Recomended deh"],
+  ["Lo denger ga kabar si anu?", "Belum, emang ada apa?"],
+  ["Eh gue mau nanya pendapat lo", "Boleh, soal apa?"],
+  ["Setuju ga sama pendapat gue?", "Setuju sih, tapi ada tambahan dikit"],
+  ["Bro gue lagi bingung nih", "Cerita dong, mungkin gue bisa bantu"],
+  ["Haha iya bener banget!", "Gue juga mikir gitu dari tadi 😂"],
+  ["Lo punya rekomendasi ga?", "Ada nih, gue kasih tau deh"],
+  ["Wkwk iya juga sih", "Makanya gue bilang dari awal 😄"],
+
+  // Makanan & Lifestyle  
+  ["Udah makan siang belum?", "Belum nih, lo mau ngajak makan?"],
+  ["Mau pesan makanan apa?", "Gue mau nasi goreng aja deh"],
+  ["Lo tau resto yang enak ga deket sini?", "Ada! Coba yang di pojok sana"],
+  ["Kopi dulu ga?", "Boleh, gue butuh kafein nih 😄"],
+  ["Eh nanti makan siang bareng yuk", "Boleh! Jam 12 di food court ya"],
+  ["Lo suka makanan pedas ga?", "Suka banget, makin pedas makin enak!"],
+  ["Bro traktir dong, gue lagi bokek", "Haha oke deh, sekali ini aja ya 😂"],
+  ["Udah coba menu barunya belum?", "Belum, katanya enak ya?"],
+  ["Minumnya apa?", "Es teh manis aja, yang gede"],
+
+  // Motivasi & Support
+  ["Lo pasti bisa kok!", "Makasih ya supportnya, gue jadi semangat"],
+  ["Jangan menyerah bro, dikit lagi!", "Iya nih, makasih udah ingetin"],
+  ["Gimana, udah membaik?", "Udah mendingan kok, makasih ya"],
+  ["Semangat! Lo bisa lewatin ini", "Iya, makasih supportnya bro 🙏"],
+  ["Bangga sama lo bro!", "Haha lebay deh, tapi makasih ya 😊"],
+  ["Lo udah ngelakuin yang terbaik", "Mudah-mudahan ya, hasilnya gimana ntar"],
+  ["Percaya diri aja, lo kompeten!", "Makasih motivasinya, butuh banget nih"],
+  ["Istirahat dulu bro, jangan forsir", "Iya bener, bentar lagi selesai kok"],
+
+  // Tech & Digital
+  ["Lo pake aplikasi apa buat ini?", "Gue biasa pake Notion, enak banget"],
+  ["Bro, link-nya bisa dishare ga?", "Boleh, ntar gue kirim ya"],
+  ["Koneksi internet lo lemot ga?", "Iya nih, entah kenapa dari tadi"],
+  ["Udah update ke versi terbaru?", "Belum, ada bug di versi ini ya?"],
+  ["Lo bisa rekomendasiin laptop yang bagus?", "Tergantung budget, mau yang berapa?"],
+  ["Eh gue mau belajar coding nih", "Bagus! Mulai dari Python aja dulu"],
+  ["File-nya corrupt bro, gimana nih?", "Coba recover pake software recovery dulu"],
+  ["Lo pake cloud storage apa?", "Google Drive dan iCloud, tergantung device"],
+  ["Password-nya lupa nih", "Coba klik forgot password, biasanya gampang"],
+
+  // Keluarga & Personal
+  ["Anak lo sehat?", "Alhamdulillah sehat, lagi lucu-lucunya"],
+  ["Keluarga di kampung kabarnya?", "Baik semua alhamdulillah, makasih nanya"],
+  ["Lo sehat bro? Keliatan capek", "Emang agak kurang tidur, makasih perhatiannya"],
+  ["Gimana kondisi orang tua?", "Alhamdulillah sehat, dua-duanya"],
+  ["Bro lo udah nikah belum?", "Belum haha, masih proses 😄"],
+  ["Rumah barunya udah jadi?", "Udah! Minggu depan pindahan nih"],
+
+  // Perdagangan & Jual Beli
+  ["Barangnya masih ada stok?", "Masih ada, mau order berapa?"],
+  ["Harganya bisa nego ga?", "Bisa diusahain, mau harga berapa?"],
+  ["Kapan barangnya bisa dikirim?", "Besok bisa langsung dikirim"],
+  ["Lo jual yang ukuran M ga?", "Ada! Warnanya mau yang mana?"],
+  ["Cash atau transfer?", "Terserah, dua-duanya bisa"],
+  ["Ada diskon ga buat pembelian banyak?", "Ada dong, beli 10+ dapet 15% off"],
+  ["Garansinya berapa lama?", "1 tahun garansi resmi dari kami"],
+  ["Bisa retur kalau ga cocok?", "Bisa, dalam 7 hari sejak terima barang"],
+  ["Ongkirnya berapa ke Jakarta?", "Ke Jakarta gratis ongkir kalau di atas 200rb"],
+  ["Ada varian warna lain ga?", "Ada 5 warna, mau gue kirimin foto?"],
+  ["Testimoninya ada ga?", "Banyak! Mau gue share ke lo?"],
+  ["Proses ordernya gimana?", "Transfer dulu, terus gue langsung proses"],
+
+  // Teman & Pertemanan
+  ["Kapan reunian nih?", "Gimana kalau bulan depan? Lo bisa?"],
+  ["Eh lo masih kontak sama si X?", "Masih sesekali, kenapa?"],
+  ["Kangen juga sama lo bro", "Iya nih, ketemuan yuk kapan-kapan"],
+  ["Lo tau ga si Y sekarang di mana?", "Kayanya udah pindah ke Surabaya deh"],
+  ["Eh gue ulang tahun loh minggu depan", "Wah selamat! Mau dirayain ga?"],
+  ["Nanti ikut nongkrong ga?", "Ikut dong, jam berapa dan di mana?"],
+  ["Lo kenal si Z ga?", "Kenal dong, temennya siapa tuh?"],
+
+  // Humor & Santai
+  ["Bro gue lagi ga ada kerjaan nih", "Wkwk sama, padahal deadline menumpuk 😂"],
+  ["Aduh ngantuk banget nih", "Minum kopi dulu bro haha"],
+  ["Duh stress banget kerja hari ini", "Sabar bro, ntar kelar juga"],
+  ["Yaudah santai aja dulu", "Iya bener, hidup jangan terlalu serius"],
+  ["Wkwk iya deh terserah lo aja", "Nah gitu dong, percaya sama gue 😄"],
+  ["Haha lo mah gitu terus", "Emang gue orangnya konsisten 😎"],
+  ["Bro gue baru kena tilang nih", "Aduh sial banget, berapa?"],
+  ["Gue nyasar tadi, malu banget", "Haha pakai maps kek, jaman sekarang gitu 😂"],
+];
+
+/* ─── Helpers ─────────────────────────────────────────── */
+function IconWA() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/>
+      <path d="M12 0C5.373 0 0 5.373 0 12c0 2.136.558 4.136 1.534 5.87L.057 23.272a.5.5 0 0 0 .619.641l5.598-1.462A11.95 11.95 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.806 9.806 0 0 1-5.014-1.378l-.36-.214-3.318.867.889-3.237-.234-.373A9.8 9.8 0 0 1 2.182 12C2.182 6.57 6.57 2.182 12 2.182S21.818 6.57 21.818 12 17.43 21.818 12 21.818z"/>
+    </svg>
+  );
+}
+
+function QRCode({ size = 160 }) {
+  const cells = [];
+  const PAD = 6;
+  const CELL = 7;
+  const GRID = 21;
+  const totalSize = GRID * CELL + PAD * 2;
+
+  for (let r = 0; r < GRID; r++) {
+    for (let c = 0; c < GRID; c++) {
+      const hash = ((r * 31 + c) * 1103515245 + 12345) & 0x7fffffff;
+      const isCorner = (r < 7 && c < 7) || (r < 7 && c > 13) || (r > 13 && c < 7);
+      if (isCorner || hash % 100 < 52) {
+        cells.push(
+          <rect key={`${r},${c}`}
+            x={PAD + c * CELL} y={PAD + r * CELL}
+            width="6" height="6" rx="1" fill="#000" />
+        );
+      }
+    }
+  }
+
+  // Corner finder patterns - outer square
+  const corners = [
+    [PAD, PAD], [PAD, PAD + 14*CELL], [PAD + 14*CELL, PAD]
+  ];
+  const cornerMarkers = corners.flatMap(([x, y], i) => [
+    <rect key={`co${i}`} x={x} y={y} width={7*CELL-1} height={7*CELL-1} rx="2" fill="#000" />,
+    <rect key={`ci${i}`} x={x+CELL} y={y+CELL} width={5*CELL-1} height={5*CELL-1} rx="1" fill="#fff" />,
+    <rect key={`cc${i}`} x={x+2*CELL} y={y+2*CELL} width={3*CELL-1} height={3*CELL-1} rx="1" fill="#000" />,
+  ]);
+
+  return (
+    <svg width={size} height={size} viewBox={`0 0 ${totalSize} ${totalSize}`}
+      style={{ display: 'block', borderRadius: 8 }}>
+      {/* White background */}
+      <rect width={totalSize} height={totalSize} fill="#fff" rx="8" />
+      {/* Data cells */}
+      {cells}
+      {/* Finder patterns on top */}
+      {cornerMarkers}
+    </svg>
+  );
+}
+
+function ToggleSwitch({ checked, onChange }) {
+  return (
+    <label className="toggle">
+      <input type="checkbox" checked={checked} onChange={e => onChange(e.target.checked)} />
+      <div className="toggle-track" />
+      <div className="toggle-thumb" />
+    </label>
+  );
+}
+
+/* ─── AccountCard ─────────────────────────────────────── */
+function AccountCard({ acc, onRemove, onToggleWarm }) {
+  const initials = acc.name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+  return (
+    <div className="card slide-in" style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+      <div style={{
+        width: 46, height: 46, borderRadius: '50%',
+        background: `hsl(${acc.hue},35%,20%)`,
+        border: `2px solid hsl(${acc.hue},45%,38%)`,
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        fontWeight: 700, fontSize: 14, color: `hsl(${acc.hue},65%,72%)`, flexShrink: 0
+      }}>{initials}</div>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <div style={{ fontWeight: 600, fontSize: 14, marginBottom: 2 }}>{acc.name}</div>
+        <div className="mono" style={{ fontSize: 11, color: 'var(--text3)' }}>{acc.number}</div>
+        <div style={{ marginTop: 7, display: 'flex', alignItems: 'center', gap: 10 }}>
+          <span className="dot animate-pulse" style={{
+            background: acc.online ? 'var(--green)' : 'var(--text3)',
+            boxShadow: acc.online ? '0 0 6px var(--green)' : 'none'
+          }} />
+          <span style={{ fontSize: 11, color: acc.online ? 'var(--green)' : 'var(--text3)' }}>
+            {acc.online ? 'Terhubung' : 'Offline'}
+          </span>
+          <div style={{ flex: 1, maxWidth: 90 }}>
+            <div className="progress-bar">
+              <div className="progress-fill" style={{ width: acc.warmScore + '%' }} />
+            </div>
+            <div style={{ fontSize: 10, color: 'var(--text3)', marginTop: 2 }}>{acc.warmScore}% warm</div>
+          </div>
+        </div>
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 10 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          <span style={{ fontSize: 11, color: 'var(--text3)' }}>Warming</span>
+          <ToggleSwitch checked={acc.warming} onChange={v => onToggleWarm(acc.id, v)} />
+        </div>
+        <button className="btn-danger" style={{ fontSize: 11, padding: '4px 10px' }}
+          onClick={() => onRemove(acc.id)}>Hapus</button>
+      </div>
+    </div>
+  );
+}
+
+/* ─── Chat Warmer ─────────────────────────────────────── */
+function ChatSimulator({ accounts }) {
+  const [msgs, setMsgs] = useState([]);
+  const [running, setRunning] = useState(false);
+  const [delay, setDelay] = useState(8);
+  const [useEmoji, setUseEmoji] = useState(true);
+  const timerRef = useRef(null);
+  const scrollRef = useRef(null);
+
+  useEffect(() => {
+    if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+  }, [msgs]);
+
+  const getRandomMsg = useCallback(() => {
+    const pair = CHAT_MSGS[Math.floor(Math.random() * CHAT_MSGS.length)];
+    const isOut = Math.random() > .5;
+    let txt = pair[isOut ? 0 : 1];
+    if (useEmoji && Math.random() > .55) txt += ' ' + EMOJIS[Math.floor(Math.random() * EMOJIS.length)];
+    const accs = accounts.filter(a => a.online);
+    const from = accs[Math.floor(Math.random() * accs.length)];
+    const toList = accs.filter(a => a.id !== from?.id);
+    const to = toList[Math.floor(Math.random() * toList.length)];
+    return {
+      id: Date.now() + Math.random(), text: txt, out: isOut,
+      time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+      from: from?.name || 'Akun A', to: to?.name || 'Akun B'
+    };
+  }, [accounts, useEmoji]);
+
+  const start = () => {
+    if (accounts.filter(a => a.online).length < 2) {
+      alert('Minimal 2 akun terhubung untuk memulai warmer!'); return;
+    }
+    setRunning(true);
+    const tick = () => {
+      setMsgs(prev => [...prev.slice(-59), getRandomMsg()]);
+      const jitter = (Math.random() * 5000) - 2500;
+      timerRef.current = setTimeout(tick, delay * 1000 + jitter);
+    };
+    tick();
+  };
+  const stop = () => { setRunning(false); clearTimeout(timerRef.current); };
+  useEffect(() => () => clearTimeout(timerRef.current), []);
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <div className="card2" style={{ display: 'flex', gap: 16, alignItems: 'flex-end', flexWrap: 'wrap' }}>
+        <div style={{ flex: 1, minWidth: 160 }}>
+          <div style={{ fontSize: 11, color: 'var(--text3)', marginBottom: 5 }}>DELAY ANTAR PESAN</div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <input type="range" min="3" max="60" value={delay}
+              onChange={e => setDelay(+e.target.value)}
+              style={{ flex: 1, accentColor: 'var(--green)' }} />
+            <span className="mono" style={{ fontSize: 13, color: 'var(--green)', minWidth: 55 }}>
+              {delay}s ± 2.5s
+            </span>
+          </div>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <span style={{ fontSize: 12, color: 'var(--text2)' }}>Emoji acak</span>
+          <ToggleSwitch checked={useEmoji} onChange={setUseEmoji} />
+        </div>
+        <button className={running ? 'btn-danger' : 'btn-green'} onClick={running ? stop : start}>
+          {running ? '⏹ Stop Warmer' : '▶ Mulai Warmer'}
+        </button>
+      </div>
+
+      <div ref={scrollRef} style={{
+        height: 300, overflowY: 'auto', background: 'var(--bg2)',
+        borderRadius: 'var(--radius)', padding: 14,
+        display: 'flex', flexDirection: 'column', gap: 10,
+        border: '1px solid var(--border)'
+      }}>
+        {msgs.length === 0 && (
+          <div style={{ textAlign: 'center', color: 'var(--text3)', marginTop: 90, fontSize: 13 }}>
+            Tekan "Mulai Warmer" untuk memulai simulasi<br />percakapan natural antar akun WA kamu
+          </div>
+        )}
+        {msgs.map(m => (
+          <div key={m.id} className="slide-in"
+            style={{ display: 'flex', flexDirection: 'column', alignSelf: m.out ? 'flex-end' : 'flex-start' }}>
+            <div style={{ fontSize: 10, color: 'var(--text3)', marginBottom: 3, textAlign: m.out ? 'right' : 'left' }}>
+              {m.out ? m.from : m.to} → {m.out ? m.to : m.from}
+            </div>
+            <div className={`chat-bubble ${m.out ? 'out' : 'in'}`}>
+              {m.text}
+              <div className="chat-time">{m.time}{m.out ? ' ✓✓' : ''}</div>
+            </div>
+          </div>
+        ))}
+        {running && (
+          <div style={{ alignSelf: 'flex-start' }}>
+            <div style={{
+              background: 'var(--card2)', borderRadius: '12px 12px 12px 3px',
+              padding: '9px 14px', display: 'inline-flex', gap: 5, alignItems: 'center'
+            }}>
+              {[0, 0.3, 0.6].map(d => (
+                <div key={d} style={{
+                  width: 5, height: 5, borderRadius: '50%', background: 'var(--text3)',
+                  animation: `pulse 1.2s ${d}s ease-in-out infinite`
+                }} />
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div style={{ fontSize: 11, color: 'var(--text3)', display: 'flex', gap: 16 }}>
+        <span>💬 {msgs.length} pesan</span>
+        <span>🔗 {accounts.filter(a => a.online).length} akun aktif</span>
+        {running && <span style={{ color: 'var(--green)' }}>⚡ Berjalan...</span>}
+      </div>
+    </div>
+  );
+}
+
+/* ─── Status Manager ──────────────────────────────────── */
+function StatusManager({ accounts }) {
+  const [statuses, setStatuses] = useState(STATUSES.slice(0, 6));
+  const [custom, setCustom] = useState('');
+  const [interval_, setInterval_] = useState(60);
+  const [running, setRunning] = useState(false);
+  const [lastUpdate, setLastUpdate] = useState(null);
+  const timerRef = useRef(null);
+
+  const addCustom = () => {
+    if (custom.trim()) { setStatuses(p => [...p, custom.trim()]); setCustom(''); }
+  };
+
+  const doRandomize = useCallback(() => {
+    const accs = accounts.filter(a => a.online);
+    if (!accs.length) { alert('Tidak ada akun aktif!'); return; }
+    const acc = accs[Math.floor(Math.random() * accs.length)];
+    const st = statuses[Math.floor(Math.random() * statuses.length)];
+    const t = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+    setLastUpdate(`${acc.name} → "${st}" pukul ${t}`);
+  }, [accounts, statuses]);
+
+  const startAuto = () => {
+    setRunning(true);
+    const tick = () => { doRandomize(); timerRef.current = setTimeout(tick, interval_ * 60 * 1000); };
+    tick();
+  };
+  const stopAuto = () => { setRunning(false); clearTimeout(timerRef.current); };
+  useEffect(() => () => clearTimeout(timerRef.current), []);
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+        {statuses.map((s, i) => (
+          <div key={i} className="card2"
+            style={{ display: 'flex', alignItems: 'center', gap: 8, justifyContent: 'space-between' }}>
+            <span style={{ fontSize: 12, color: 'var(--text2)', flex: 1 }}>"{s}"</span>
+            <button onClick={() => setStatuses(p => p.filter((_, j) => j !== i))}
+              style={{ background: 'none', border: 'none', color: 'var(--text3)', cursor: 'pointer', fontSize: 18, padding: 0, lineHeight: 1 }}>×</button>
+          </div>
+        ))}
+      </div>
+
+      <div style={{ display: 'flex', gap: 8 }}>
+        <input value={custom} onChange={e => setCustom(e.target.value)}
+          placeholder="Tambah status custom..." style={{ flex: 1 }}
+          onKeyDown={e => e.key === 'Enter' && addCustom()} />
+        <button className="btn-ghost" onClick={addCustom}>+ Tambah</button>
+      </div>
+
+      <div className="card2" style={{ display: 'flex', gap: 16, alignItems: 'flex-end', flexWrap: 'wrap' }}>
+        <div style={{ flex: 1, minWidth: 140 }}>
+          <div style={{ fontSize: 11, color: 'var(--text3)', marginBottom: 5 }}>INTERVAL ROTASI</div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <input type="range" min="15" max="480" step="15" value={interval_}
+              onChange={e => setInterval_(+e.target.value)}
+              style={{ flex: 1, accentColor: 'var(--green)' }} />
+            <span className="mono" style={{ fontSize: 12, color: 'var(--green)', minWidth: 60 }}>
+              {interval_ >= 60 ? `${interval_ / 60} jam` : `${interval_} mnt`}
+            </span>
+          </div>
+        </div>
+        <button className="btn-ghost" onClick={doRandomize}>🎲 Random Sekali</button>
+        <button className={running ? 'btn-danger' : 'btn-green'} onClick={running ? stopAuto : startAuto}>
+          {running ? '⏹ Stop Auto' : '🔄 Auto Rotate'}
+        </button>
+      </div>
+
+      {lastUpdate && (
+        <div style={{
+          background: 'var(--greenDim)', border: '1px solid var(--green3)',
+          borderRadius: 'var(--radius-sm)', padding: '9px 13px', fontSize: 12, color: 'var(--green)'
+        }}>✅ {lastUpdate}</div>
+      )}
+    </div>
+  );
+}
+
+/* ─── Group Chat ──────────────────────────────────────── */
+function GroupChat({ accounts }) {
+  const [groups, setGroups] = useState([
+    { id: 1, name: 'WA Warming Group 1', members: 3, active: true, msgs: 42 },
+    { id: 2, name: 'WA Warming Group 2', members: 4, active: false, msgs: 18 },
+  ]);
+  const [newName, setNewName] = useState('');
+  const [schedule, setSchedule] = useState({ morning: true, afternoon: false, evening: true });
+  const [msgPerHour, setMsgPerHour] = useState(5);
+
+  const addGroup = () => {
+    if (newName.trim()) {
+      setGroups(p => [...p, { id: Date.now(), name: newName, members: 2, active: false, msgs: 0 }]);
+      setNewName('');
+    }
+  };
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))', gap: 8 }}>
+        {groups.map(g => (
+          <div key={g.id} className="card2">
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+              <div style={{ fontWeight: 600, fontSize: 13 }}>{g.name}</div>
+              <ToggleSwitch checked={g.active}
+                onChange={v => setGroups(p => p.map(x => x.id === g.id ? { ...x, active: v } : x))} />
+            </div>
+            <div style={{ display: 'flex', gap: 10, fontSize: 11, color: 'var(--text3)', alignItems: 'center' }}>
+              <span>👥 {g.members} anggota</span>
+              <span>💬 {g.msgs} pesan</span>
+              <span className={`badge badge-${g.active ? 'green' : 'amber'}`}>
+                {g.active ? 'Aktif' : 'Nonaktif'}
+              </span>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div style={{ display: 'flex', gap: 8 }}>
+        <input value={newName} onChange={e => setNewName(e.target.value)}
+          placeholder="Nama grup (harus sudah ada di WA)..." style={{ flex: 1 }}
+          onKeyDown={e => e.key === 'Enter' && addGroup()} />
+        <button className="btn-green" onClick={addGroup}>+ Tambah</button>
+      </div>
+
+      <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div style={{ fontWeight: 600, fontSize: 13 }}>⚙️ Pengaturan Chat Grup</div>
+        <div>
+          <div style={{ fontSize: 11, color: 'var(--text3)', marginBottom: 8 }}>JADWAL AKTIF</div>
+          <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
+            {Object.entries(schedule).map(([k, v]) => (
+              <label key={k} style={{ display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer', fontSize: 13 }}>
+                <input type="checkbox" checked={v}
+                  onChange={e => setSchedule(p => ({ ...p, [k]: e.target.checked }))}
+                  style={{ accentColor: 'var(--green)', width: 14, height: 14 }} />
+                <span style={{ color: 'var(--text2)' }}>
+                  {{ morning: '🌅 Pagi (7–12)', afternoon: '☀️ Siang (12–17)', evening: '🌙 Malam (17–22)' }[k]}
+                </span>
+              </label>
+            ))}
+          </div>
+        </div>
+        <div>
+          <div style={{ fontSize: 11, color: 'var(--text3)', marginBottom: 5 }}>PESAN PER JAM PER GRUP</div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <input type="range" min="1" max="20" value={msgPerHour}
+              onChange={e => setMsgPerHour(+e.target.value)}
+              style={{ flex: 1, accentColor: 'var(--green)' }} />
+            <span className="mono" style={{ fontSize: 14, color: 'var(--green)', minWidth: 40 }}>{msgPerHour}x</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ─── Reach Config ────────────────────────────────────── */
+function ReachConfig() {
+  const [targets, setTargets] = useState([
+    { id: 1, type: 'group', name: 'Komunitas Bisnis Online', reach: 12, active: true },
+    { id: 2, type: 'channel', name: 'Channel Promo Harian', reach: 8, active: false },
+  ]);
+  const [newTarget, setNewTarget] = useState('');
+  const [newType, setNewType] = useState('group');
+  const [reachPerDay, setReachPerDay] = useState(10);
+  const [humanize, setHumanize] = useState(true);
+  const [minDelay, setMinDelay] = useState(30);
+  const [maxDelay, setMaxDelay] = useState(120);
+
+  const addTarget = () => {
+    if (newTarget.trim()) {
+      setTargets(p => [...p, { id: Date.now(), type: newType, name: newTarget, reach: 0, active: true }]);
+      setNewTarget('');
+    }
+  };
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      {targets.map(t => (
+        <div key={t.id} className="card2" style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <span style={{ fontSize: 22, flexShrink: 0 }}>{t.type === 'group' ? '👥' : '📢'}</span>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div style={{ fontWeight: 600, fontSize: 13 }}>{t.name}</div>
+            <div style={{ fontSize: 11, color: 'var(--text3)', marginTop: 3, display: 'flex', gap: 8, alignItems: 'center' }}>
+              <span className={`badge badge-${t.type === 'group' ? 'blue' : 'amber'}`}>
+                {t.type === 'group' ? 'Grup' : 'Saluran'}
+              </span>
+              <span>Reach: <b style={{ color: 'var(--green)' }}>{t.reach}/hari</b></span>
+            </div>
+          </div>
+          <ToggleSwitch checked={t.active}
+            onChange={v => setTargets(p => p.map(x => x.id === t.id ? { ...x, active: v } : x))} />
+          <button onClick={() => setTargets(p => p.filter(x => x.id !== t.id))}
+            style={{ background: 'none', border: 'none', color: 'var(--text3)', cursor: 'pointer', fontSize: 20, padding: 0, lineHeight: 1 }}>×</button>
+        </div>
+      ))}
+
+      <div style={{ display: 'flex', gap: 8 }}>
+        <select value={newType} onChange={e => setNewType(e.target.value)} style={{ width: 120 }}>
+          <option value="group">👥 Grup</option>
+          <option value="channel">📢 Saluran</option>
+        </select>
+        <input value={newTarget} onChange={e => setNewTarget(e.target.value)}
+          placeholder="Nama grup atau saluran..." style={{ flex: 1 }}
+          onKeyDown={e => e.key === 'Enter' && addTarget()} />
+        <button className="btn-green" onClick={addTarget}>+ Tambah</button>
+      </div>
+
+      <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div style={{ fontWeight: 600, fontSize: 13 }}>⚙️ Pengaturan Reach</div>
+        <div>
+          <div style={{ fontSize: 11, color: 'var(--text3)', marginBottom: 5 }}>TOTAL REACH PER HARI</div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <input type="range" min="1" max="50" value={reachPerDay}
+              onChange={e => setReachPerDay(+e.target.value)}
+              style={{ flex: 1, accentColor: 'var(--green)' }} />
+            <span className="mono" style={{ fontSize: 14, color: 'var(--green)', minWidth: 50 }}>{reachPerDay}x</span>
+          </div>
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+          <div>
+            <div style={{ fontSize: 11, color: 'var(--text3)', marginBottom: 5 }}>MIN DELAY (detik)</div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <input type="range" min="5" max="120" value={minDelay}
+                onChange={e => setMinDelay(+e.target.value)}
+                style={{ flex: 1, accentColor: 'var(--green)' }} />
+              <span className="mono" style={{ fontSize: 12, color: 'var(--green)', minWidth: 35 }}>{minDelay}s</span>
+            </div>
+          </div>
+          <div>
+            <div style={{ fontSize: 11, color: 'var(--text3)', marginBottom: 5 }}>MAX DELAY (detik)</div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <input type="range" min="30" max="600" value={maxDelay}
+                onChange={e => setMaxDelay(+e.target.value)}
+                style={{ flex: 1, accentColor: 'var(--green)' }} />
+              <span className="mono" style={{ fontSize: 12, color: 'var(--green)', minWidth: 35 }}>{maxDelay}s</span>
+            </div>
+          </div>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <div>
+            <div style={{ fontSize: 13, fontWeight: 500 }}>Mode Humanize</div>
+            <div style={{ fontSize: 11, color: 'var(--text3)' }}>Delay acak + variasi teks agar terlihat natural</div>
+          </div>
+          <ToggleSwitch checked={humanize} onChange={setHumanize} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ─── Connect Modal (FIXED) ───────────────────────────────────── */
+function ConnectModal({ onClose, onConnect }) {
+  const [mode, setMode] = React.useState('qr');
+  const [pairCode, setPairCode] = React.useState('');
+  const [pairExpired, setPairExpired] = React.useState(false);
+  const [pairCountdown, setPairCountdown] = React.useState(60);
+  const [phone, setPhone] = React.useState('');
+  const [name, setName] = React.useState('');
+  const [connecting, setConnecting] = React.useState(false);
+  const [qrKey, setQrKey] = React.useState(0);
+  const [qrCountdown, setQrCountdown] = React.useState(30);
+  const pairTimerRef = React.useRef(null);
+  const qrTimerRef = React.useRef(null);
+
+  React.useEffect(() => {
+    if (mode !== 'qr' || connecting) return;
+    setQrCountdown(30);
+    clearInterval(qrTimerRef.current);
+    qrTimerRef.current = setInterval(() => {
+      setQrCountdown(p => {
+        if (p <= 1) { clearInterval(qrTimerRef.current); return 0; }
+        return p - 1;
+      });
+    }, 1000);
+    return () => clearInterval(qrTimerRef.current);
+  }, [mode, qrKey, connecting]);
+
+  const generatePairCode = () => {
+    if (!phone.trim()) { alert('Isi nomor WA dulu!'); return; }
+    clearInterval(pairTimerRef.current);
+    setPairCode(Math.floor(10000000 + Math.random() * 90000000).toString());
+    setPairExpired(false);
+    setPairCountdown(60);
+    pairTimerRef.current = setInterval(() => {
+      setPairCountdown(p => {
+        if (p <= 1) { clearInterval(pairTimerRef.current); setPairExpired(true); return 0; }
+        return p - 1;
+      });
+    }, 1000);
+  };
+
+  React.useEffect(() => () => {
+    clearInterval(pairTimerRef.current);
+    clearInterval(qrTimerRef.current);
+  }, []);
+
+  const handleConnect = () => {
+    if (!name.trim()) { alert('Nama akun wajib diisi!'); return; }
+    if (!phone.trim()) { alert('Nomor WA wajib diisi!'); return; }
+    setConnecting(true);
+    clearInterval(pairTimerRef.current);
+    clearInterval(qrTimerRef.current);
+    setTimeout(() => {
+      onConnect({
+        id: Date.now(), name: name.trim(), number: phone.trim(),
+        online: true, warming: true,
+        warmScore: Math.floor(Math.random() * 25) + 5,
+        hue: Math.floor(Math.random() * 360)
+      });
+      onClose();
+    }, 2200);
+  };
+
+  return (
+    <div style={{
+      position: 'fixed', inset: 0, background: 'rgba(0,0,0,.75)',
+      display: 'flex', alignItems: 'center', justifyContent: 'center',
+      zIndex: 999, backdropFilter: 'blur(5px)'
+    }} onClick={e => e.target === e.currentTarget && onClose()}>
+      <div style={{
+        background: 'var(--card)', border: '1px solid var(--border2)',
+        borderRadius: 18, padding: 26, width: 390, maxWidth: '95vw'
+      }} className="slide-in">
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
+            <div style={{ color: 'var(--green)' }}><IconWA /></div>
+            <span style={{ fontWeight: 700, fontSize: 16 }}>Hubungkan Akun WA</span>
+          </div>
+          <button onClick={onClose}
+            style={{ background: 'none', border: 'none', color: 'var(--text3)', fontSize: 22, cursor: 'pointer', lineHeight: 1 }}>x</button>
+        </div>
+
+        <div style={{ marginBottom: 16, display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <input value={name} onChange={e => setName(e.target.value)}
+            placeholder="Nama akun (contoh: Akun Bisnis 1)" style={{ width: '100%' }} />
+          <input value={phone} onChange={e => setPhone(e.target.value)}
+            placeholder="Nomor WA (contoh: +6281234567890)" style={{ width: '100%' }} />
+        </div>
+
+        <div style={{ display: 'flex', gap: 8, marginBottom: 18 }}>
+          {['qr', 'pair'].map(m => (
+            <button key={m} onClick={() => { setMode(m); setPairCode(''); setPairExpired(false); }} style={{
+              flex: 1, padding: '10px 0',
+              border: ,
+              background: mode === m ? 'var(--greenDim)' : 'transparent',
+              color: mode === m ? 'var(--green)' : 'var(--text2)',
+              borderRadius: 'var(--radius-sm)', fontWeight: 600, fontSize: 13, cursor: 'pointer', transition: '.15s'
+            }}>
+              {m === 'qr' ? '📷 QR Code' : '🔢 Pairing Code'}
+            </button>
+          ))}
+        </div>
+
+        {mode === 'qr' && (
+          <div className="qr-block">
+            {connecting ? (
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, padding: 20 }}>
+                <div style={{ width: 36, height: 36, border: '3px solid var(--green3)', borderTopColor: 'var(--green)', borderRadius: '50%' }} className="animate-spin" />
+                <span style={{ color: 'var(--green)', fontSize: 13 }}>Menghubungkan akun...</span>
+              </div>
+            ) : qrCountdown === 0 ? (
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, padding: 10 }}>
+                <div style={{ fontSize: 36 }}>⏰</div>
+                <div style={{ fontSize: 13, color: 'var(--amber)', fontWeight: 600 }}>QR Code kadaluarsa</div>
+                <button className="btn-green" style={{ padding: '8px 20px', fontSize: 13 }} onClick={() => setQrKey(k => k + 1)}>
+                  🔄 Refresh QR
+                </button>
+              </div>
+            ) : (
+              <>
+                <div style={{ background: '#ffffff', borderRadius: 12, padding: 10, display: 'inline-block', boxShadow: '0 4px 20px rgba(0,0,0,0.5)' }}>
+                  <QRCode key={qrKey} size={160} />
+                </div>
+                <span style={{ fontSize: 11, color: 'var(--text3)', textAlign: 'center', lineHeight: 1.6 }}>
+                  Buka WhatsApp di HP → Menu (3 titik) →<br />
+                  Perangkat tertaut → Tautkan perangkat → Scan QR
+                </span>
+                <span style={{ fontSize: 11, color: 'var(--text2)', display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <span style={{ animation: 'blink 1.5s infinite', display: 'inline-block', width: 7, height: 7, borderRadius: '50%', background: qrCountdown > 10 ? 'var(--green)' : 'var(--amber)' }} />
+                  QR aktif: <b style={{ color: qrCountdown > 10 ? 'var(--green)' : 'var(--amber)', marginLeft: 2 }}>{qrCountdown}s</b>
+                </span>
+              </>
+            )}
+          </div>
+        )}
+
+        {mode === 'pair' && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <div style={{ background: 'var(--bg2)', borderRadius: 'var(--radius-sm)', padding: '12px 14px', fontSize: 12, color: 'var(--text2)', lineHeight: 1.7 }}>
+              1. Buka WhatsApp di HP kamu<br />
+              2. Setelan → Perangkat tertaut → Tautkan perangkat<br />
+              3. Pilih "Tautkan dengan nomor telepon"<br />
+              4. Masukkan kode berikut ke HP kamu:
+            </div>
+            {pairCode && !pairExpired ? (
+              <div style={{ background: 'var(--greenDim)', border: '1px solid var(--green3)', borderRadius: 'var(--radius-sm)', padding: '18px 20px', textAlign: 'center' }}>
+                <div className="mono" style={{ fontSize: 34, fontWeight: 700, color: 'var(--green)', letterSpacing: 10, marginBottom: 8 }}>
+                  {pairCode.slice(0,4)}-{pairCode.slice(4)}
+                </div>
+                <div style={{ fontSize: 12, color: 'var(--text2)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+                  <span style={{ animation: 'blink 1s infinite', display: 'inline-block', width: 7, height: 7, borderRadius: '50%', background: pairCountdown > 15 ? 'var(--green)' : 'var(--amber)' }} />
+                  Kode berlaku: <b style={{ color: pairCountdown > 15 ? 'var(--green)' : 'var(--amber)', marginLeft: 2 }}>{pairCountdown}s</b>
+                </div>
+              </div>
+            ) : pairExpired ? (
+              <div style={{ background: 'var(--redDim)', border: '1px solid var(--red)', borderRadius: 'var(--radius-sm)', padding: '14px 20px', textAlign: 'center' }}>
+                <div style={{ fontSize: 13, color: 'var(--red)', fontWeight: 600, marginBottom: 10 }}>⏰ Kode pairing kadaluarsa</div>
+                <button className="btn-green" style={{ padding: '8px 20px', fontSize: 13 }} onClick={generatePairCode}>🔄 Generate Ulang</button>
+              </div>
+            ) : (
+              <button className="btn-ghost" style={{ width: '100%', padding: 11 }} onClick={generatePairCode}>
+                🔑 Generate Pairing Code
+              </button>
+            )}
+          </div>
+        )}
+
+        <button className="btn-green" style={{ width: '100%', padding: 13, marginTop: 18, fontSize: 14 }}
+          onClick={handleConnect} disabled={connecting}>
+          {connecting ? 'Menghubungkan...' : '✓ Hubungkan Akun'}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/* ─── App ─────────────────────────────────────────────── */
+function App() {
+  const [tab, setTab] = useState('dashboard');
+  const [showConnect, setShowConnect] = useState(false);
+  const [warmingAll, setWarmingAll] = useState(true);
+  const [accounts, setAccounts] = useState([
+    { id: 1, name: 'Akun Bisnis Utama', number: '+6281234567890', online: true, warming: true, warmScore: 72, hue: 142 },
+    { id: 2, name: 'Akun Promo 1', number: '+6285678901234', online: true, warming: true, warmScore: 45, hue: 200 },
+    { id: 3, name: 'Akun Backup', number: '+6289012345678', online: false, warming: false, warmScore: 20, hue: 280 },
+  ]);
+  const [todayStats] = useState({ msgs: 1247, groups: 18, reach: 26, statusUpdates: 6 });
+
+  const addAccount = useCallback(acc => setAccounts(p => [...p, acc]), []);
+  const removeAccount = useCallback(id => setAccounts(p => p.filter(a => a.id !== id)), []);
+  const toggleWarm = useCallback((id, v) => setAccounts(p => p.map(a => a.id === id ? { ...a, warming: v } : a)), []);
+
+  const connected = accounts.filter(a => a.online).length;
+  const warming = accounts.filter(a => a.warming).length;
+  const avgWarm = accounts.length
+    ? Math.round(accounts.reduce((s, a) => s + (a.warmScore || 0), 0) / accounts.length)
+    : 0;
+
+  const TABS = [
+    { id: 'dashboard', icon: '📊', label: 'Dashboard' },
+    { id: 'accounts', icon: '📱', label: 'Akun' },
+    { id: 'warmer', icon: '🔥', label: 'Warmer' },
+    { id: 'status', icon: '💬', label: 'Status' },
+    { id: 'groups', icon: '👥', label: 'Grup' },
+    { id: 'reach', icon: '📡', label: 'Reach' },
+  ];
+
+  return (
+    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: 'var(--bg)' }}>
+      {showConnect && <ConnectModal onClose={() => setShowConnect(false)} onConnect={addAccount} />}
+
+      {/* ── Header ── */}
+      <div style={{
+        background: 'var(--bg2)', borderBottom: '1px solid var(--border)',
+        padding: '12px 20px', display: 'flex', alignItems: 'center',
+        justifyContent: 'space-between', position: 'sticky', top: 0, zIndex: 50
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <div style={{
+            width: 36, height: 36, borderRadius: 10,
+            background: 'var(--greenDim)', border: '1px solid var(--green3)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--green)'
+          }}><IconWA /></div>
+          <div>
+            <div style={{ fontWeight: 700, fontSize: 15, letterSpacing: -.3 }}>
+              WA Warmer <span style={{ color: 'var(--green)' }}>Pro</span>
+            </div>
+            <div style={{ fontSize: 10, color: 'var(--text3)' }}>Number Warming Dashboard</div>
+          </div>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 12, color: 'var(--text2)' }}>
+            <span>Global Warming</span>
+            <ToggleSwitch checked={warmingAll} onChange={setWarmingAll} />
+          </div>
+          <button className="btn-green" style={{ display: 'flex', alignItems: 'center', gap: 6 }}
+            onClick={() => setShowConnect(true)}>
+            + Tambah Akun
+          </button>
+        </div>
+      </div>
+
+      {/* ── Nav ── */}
+      <div style={{
+        background: 'var(--bg2)', borderBottom: '1px solid var(--border)',
+        padding: '0 16px', display: 'flex', gap: 4, overflowX: 'auto'
+      }}>
+        {TABS.map(t => (
+          <div key={t.id} className={`nav-tab${tab === t.id ? ' active' : ''}`} onClick={() => setTab(t.id)}>
+            <span style={{ fontSize: 14 }}>{t.icon}</span>{t.label}
+          </div>
+        ))}
+      </div>
+
+      {/* ── Content ── */}
+      <div style={{ flex: 1, padding: '18px 20px', maxWidth: 940, margin: '0 auto', width: '100%' }}>
+
+        {/* Dashboard */}
+        {tab === 'dashboard' && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }} className="slide-in">
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 10 }}>
+              {[
+                { label: 'AKUN TERHUBUNG', val: connected, sub: `dari ${accounts.length} akun`, color: 'var(--green)' },
+                { label: 'SEDANG WARMING', val: warming, sub: 'akun aktif', color: 'var(--amber)' },
+                { label: 'RATA-RATA WARM', val: avgWarm + '%', sub: 'keseluruhan', color: 'var(--blue)' },
+                { label: 'PESAN HARI INI', val: todayStats.msgs.toLocaleString(), sub: '+18% vs kemarin', color: 'var(--green)' },
+              ].map(s => (
+                <div key={s.label} className="stat-card">
+                  <div className="stat-label">{s.label}</div>
+                  <div className="stat-val" style={{ color: s.color }}>{s.val}</div>
+                  <div style={{ fontSize: 11, color: 'var(--text3)' }}>{s.sub}</div>
+                </div>
+              ))}
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+              <div className="card">
+                <div style={{ fontWeight: 600, marginBottom: 12, fontSize: 13 }}>🔥 Status Akun</div>
+                {accounts.map(a => (
+                  <div key={a.id} style={{
+                    display: 'flex', alignItems: 'center', gap: 10,
+                    padding: '9px 0', borderBottom: '1px solid var(--border)'
+                  }}>
+                    <span className="dot animate-pulse" style={{
+                      background: a.online ? 'var(--green)' : 'var(--text3)',
+                      boxShadow: a.online ? '0 0 5px var(--green)' : 'none'
+                    }} />
+                    <div style={{ flex: 1 }}>
+                      <div style={{ fontSize: 12, fontWeight: 500 }}>{a.name}</div>
+                      <div className="mono" style={{ fontSize: 10, color: 'var(--text3)' }}>{a.number}</div>
+                    </div>
+                    <div style={{ width: 85 }}>
+                      <div className="progress-bar">
+                        <div className="progress-fill" style={{ width: a.warmScore + '%' }} />
+                      </div>
+                      <div style={{ fontSize: 10, color: 'var(--text3)', marginTop: 2 }}>{a.warmScore}% warm</div>
+                    </div>
+                    <span className={`badge badge-${a.online ? (a.warming ? 'green' : 'amber') : 'red'}`}>
+                      {a.online ? (a.warming ? 'Warming' : 'Idle') : 'Offline'}
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="card">
+                <div style={{ fontWeight: 600, marginBottom: 12, fontSize: 13 }}>📈 Aktivitas Hari Ini</div>
+                {[
+                  { icon: '💬', label: 'Pesan P2P terkirim', val: todayStats.msgs.toLocaleString() },
+                  { icon: '👥', label: 'Chat grup aktif', val: todayStats.groups },
+                  { icon: '📡', label: 'Reach channel', val: todayStats.reach },
+                  { icon: '🔄', label: 'Status diperbarui', val: todayStats.statusUpdates + 'x' },
+                  { icon: '⏱', label: 'Uptime warmer', val: '99.2%' },
+                  { icon: '🛡', label: 'Risiko banned', val: 'Rendah ✓' },
+                ].map(r => (
+                  <div key={r.label} style={{
+                    display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+                    padding: '7px 0', borderBottom: '1px solid var(--border)'
+                  }}>
+                    <span style={{ fontSize: 12, color: 'var(--text2)' }}>{r.icon} {r.label}</span>
+                    <span className="mono" style={{ fontSize: 12, fontWeight: 700, color: 'var(--green)' }}>{r.val}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="card" style={{ background: 'linear-gradient(135deg,#0d2a1a,#0a1f2e)', border: '1px solid var(--green3)' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
+                <span style={{ fontSize: 18 }}>💡</span>
+                <span style={{ fontWeight: 700, color: 'var(--green)', fontSize: 14 }}>Tips Anti-Banned</span>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 7 }}>
+                {[
+                  'Jangan kirim link di 3 hari pertama',
+                  'Mulai dengan chat ringan & personal',
+                  'Aktifkan status WA secara berkala',
+                  'Bergabung di grup aktif & reply natural',
+                  'Hindari pesan identik ke banyak orang',
+                  'Biarkan warmup berjalan 7–14 hari penuh',
+                  'Gunakan foto profil & bio yang meyakinkan',
+                  'Balas pesan masuk meski singkat',
+                ].map(t => (
+                  <div key={t} style={{ display: 'flex', gap: 7, fontSize: 12, color: 'var(--text2)' }}>
+                    <span style={{ color: 'var(--green)', flexShrink: 0 }}>✓</span>{t}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Accounts */}
+        {tab === 'accounts' && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }} className="slide-in">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
+              <div>
+                <div style={{ fontSize: 15, fontWeight: 600 }}>{accounts.length} Akun Terdaftar</div>
+                <div style={{ fontSize: 12, color: 'var(--text3)', marginTop: 2 }}>
+                  {connected} terhubung · {warming} sedang warming
+                </div>
+              </div>
+              <button className="btn-green" onClick={() => setShowConnect(true)}>+ Tambah Akun</button>
+            </div>
+            {accounts.map(a => (
+              <AccountCard key={a.id} acc={a} onRemove={removeAccount} onToggleWarm={toggleWarm} />
+            ))}
+            {accounts.length === 0 && (
+              <div style={{ textAlign: 'center', padding: '70px 20px', color: 'var(--text3)' }}>
+                <div style={{ fontSize: 44, marginBottom: 14 }}>📱</div>
+                <div style={{ fontSize: 14, marginBottom: 8 }}>Belum ada akun terdaftar</div>
+                <div style={{ fontSize: 12 }}>Klik "Tambah Akun" untuk menghubungkan WhatsApp</div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Warmer */}
+        {tab === 'warmer' && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }} className="slide-in">
+            <div>
+              <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 4 }}>🔥 Chat Warmer</div>
+              <div style={{ fontSize: 12, color: 'var(--text3)' }}>
+                Simulasi percakapan otomatis antar akun untuk meningkatkan kepercayaan WhatsApp
+              </div>
+            </div>
+            <div style={{
+              background: 'var(--amberDim)', border: '1px solid #6a4a10',
+              borderRadius: 'var(--radius-sm)', padding: '9px 13px', fontSize: 12, color: 'var(--amber)'
+            }}>
+              ⚠️ Pastikan minimal 2 akun terhubung sebelum memulai. Fitur ini mensimulasikan chat natural.
+            </div>
+            <div className="card">
+              <ChatSimulator accounts={accounts} />
+            </div>
+          </div>
+        )}
+
+        {/* Status */}
+        {tab === 'status' && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }} className="slide-in">
+            <div>
+              <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 4 }}>💬 Random Status</div>
+              <div style={{ fontSize: 12, color: 'var(--text3)' }}>
+                Atur rotasi status WA secara otomatis agar akun terlihat aktif dan manusiawi
+              </div>
+            </div>
+            <div className="card">
+              <StatusManager accounts={accounts} />
+            </div>
+          </div>
+        )}
+
+        {/* Groups */}
+        {tab === 'groups' && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }} className="slide-in">
+            <div>
+              <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 4 }}>👥 Chat via Grup</div>
+              <div style={{ fontSize: 12, color: 'var(--text3)' }}>
+                Kirim pesan secara berkala di grup WA yang sudah terdaftar
+              </div>
+            </div>
+            <div className="card">
+              <GroupChat accounts={accounts} />
+            </div>
+          </div>
+        )}
+
+        {/* Reach */}
+        {tab === 'reach' && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }} className="slide-in">
+            <div>
+              <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 4 }}>📡 Reach Grup / Saluran</div>
+              <div style={{ fontSize: 12, color: 'var(--text3)' }}>
+                Atur target grup & saluran yang ingin di-reach beserta jadwal dan frekuensinya
+              </div>
+            </div>
+            <div className="card">
+              <ReachConfig />
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Footer */}
+      <div style={{
+        borderTop: '1px solid var(--border)', padding: '10px 20px',
+        display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+        fontSize: 11, color: 'var(--text3)'
+      }}>
+        <span>WA Warmer Pro · Frontend Demo</span>
+        <span>Koneksi WA nyata memerlukan backend (Baileys / whatsapp-web.js)</span>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
